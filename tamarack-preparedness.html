@@ -793,14 +793,18 @@ async function markReadStates(){ for (const r of live('reading')){ const b = awa
 const amzUrl = q => 'https://www.amazon.com/s?k=' + encodeURIComponent(q);
 function shopItems(){ return live('supplies').filter(s => s.amazon && (Number(s.have)||0) < Number(s.need)).sort((a,b)=>a.category.localeCompare(b.category)||a.name.localeCompare(b.name)); }
 function vShop(){
-  const items = shopItems(); const cats = [...new Set(items.map(s=>s.category))];
-  return `<div class="card"><h2>Shopping list (${items.length})</h2><p class="note">Everything below target that can be bought. Each link opens an Amazon search. Items marked <span class="tag warn">ID first</span> need a model number first, so the part fits. The list updates as counts go up.</p>
-  <div class="row"><button class="btn sm" onclick="copyShop()">Copy list</button></div></div>`
+  const all = shopItems(); const allCats = [...new Set(all.map(s=>s.category))];
+  const f = allCats.includes(sub.shopCat) ? sub.shopCat : 'All';
+  const items = f === 'All' ? all : all.filter(s => s.category === f);
+  const cats = [...new Set(items.map(s=>s.category))];
+  return `<div class="chips">${['All',...allCats].map(c => `<span class="chip ${c===f?'on':''}" onclick="sub.shopCat='${esc(c)}';render()">${esc(c)} (${c==='All'?all.length:all.filter(s=>s.category===c).length})</span>`).join('')}</div>
+  <div class="card"><h2>Shopping list${f==='All'?'':': '+esc(f)} (${items.length})</h2><p class="note">Everything below target that can be bought. Each link opens an Amazon search. Items marked <span class="tag warn">ID first</span> need a model number first, so the part fits. The list updates as counts go up.</p>
+  <div class="row"><button class="btn sm" onclick="copyShop()">Copy ${f==='All'?'list':esc(f)}</button></div></div>`
   + cats.map(c => `<div class="card"><h2>${esc(c)}</h2>${items.filter(s=>s.category===c).map(s => `<div class="item"><div class="main"><div class="t"><a href="${amzUrl(s.amazon)}" target="_blank" rel="noopener">${esc(s.name)}</a></div>
    <div class="m">Need ${fmt(Number(s.need)-(Number(s.have)||0))} ${esc(s.unit)}${s.identify ? ` · <span class="tag warn">ID first</span>${esc(s.identify)}` : ''}</div></div>
    <button class="btn alt sm" onclick="editSupply('${s.id}')">Edit</button></div>`).join('')}</div>`).join('');
 }
-function copyShop(){ const t = shopItems().map(s => `- ${s.name}: ${fmt(Number(s.need)-(Number(s.have)||0))} ${s.unit}${s.identify ? ' (ID first: ' + s.identify + ')' : ''} ${amzUrl(s.amazon)}`).join('\n'); navigator.clipboard && navigator.clipboard.writeText(t).then(()=>toast('List copied'), ()=>toast('Copy failed')); }
+function copyShop(){ const t = shopItems().filter(s => !sub.shopCat || sub.shopCat === 'All' || s.category === sub.shopCat).map(s => `- ${s.name}: ${fmt(Number(s.need)-(Number(s.have)||0))} ${s.unit}${s.identify ? ' (ID first: ' + s.identify + ')' : ''} ${amzUrl(s.amazon)}`).join('\n'); navigator.clipboard && navigator.clipboard.writeText(t).then(()=>toast('List copied'), ()=>toast('Copy failed')); }
 function vIdent(){
   const needs = live('supplies').filter(s => s.identify && (Number(s.have)||0) < Number(s.need));
   return groupBlocks(c => c.group === 'Model numbers to find')
