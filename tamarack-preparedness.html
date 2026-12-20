@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f3a2e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Prepared">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Tamarack Preparedness</title>
+<style>
+:root{
+  --bg:#f4f1ea; --card:#fffdf8; --ink:#1d2420; --mut:#6b736d; --line:#e3ddd0;
+  --pine:#1f3a2e; --moss:#4f7a45; --gold:#c9a227; --rust:#b5532f; --ok:#3f7d4e; --warn:#c08a1e; --bad:#b5402f;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--pine);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;display:flex;align-items:center;gap:10px}
+header h1{font-size:17px;margin:0;flex:1;letter-spacing:.2px}
+header .sync{font-size:12px;opacity:.85;text-align:right}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}
+main{padding:14px 14px 96px;max-width:900px;margin:0 auto}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav button{flex:1;border:0;background:none;padding:9px 2px 8px;font-size:11px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button .i{font-size:19px;line-height:1}
+nav button.on{color:var(--pine);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.card h2{font-size:16px;margin:0 0 8px}
+.card h3{font-size:14px;margin:12px 0 6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px}
+.stat .k{font-size:12px;color:var(--mut)}
+.stat .v{font-size:24px;font-weight:700;margin-top:2px}
+.stat .s{font-size:12px;color:var(--mut)}
+.bar{height:8px;background:#ece6d8;border-radius:5px;overflow:hidden;margin-top:6px}
+.bar>i{display:block;height:100%;background:var(--moss)}
+.btn{border:1px solid var(--pine);background:var(--pine);color:#fff;border-radius:10px;padding:9px 14px;font-size:14px;font-weight:600;cursor:pointer}
+.btn.alt{background:#fff;color:var(--pine)}
+.btn.red{background:var(--rust);border-color:var(--rust)}
+.btn.sm{padding:5px 10px;font-size:13px}
+.btn:disabled{opacity:.5}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.spacer{flex:1}
+input,select,textarea{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;width:100%;color:var(--ink)}
+textarea{min-height:70px}
+label{font-size:12px;color:var(--mut);display:block;margin:8px 0 3px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:20px;padding:5px 11px;font-size:13px;white-space:nowrap;cursor:pointer}
+.chip.on{background:var(--pine);color:#fff;border-color:var(--pine)}
+.item{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item .main{flex:1;min-width:0}
+.item .t{font-weight:600}
+.item .m{font-size:12px;color:var(--mut)}
+.qty{display:flex;align-items:center;gap:4px}
+.qty button{width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:#fff;font-size:18px;line-height:1}
+.qty b{min-width:44px;text-align:center}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:9px;background:#efe9db;color:#5a5240;margin-right:4px}
+.tag.ok{background:#e2efe3;color:var(--ok)} .tag.warn{background:#f6ecd2;color:#8a6210} .tag.bad{background:#f5dfda;color:var(--bad)}
+.check{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line)}
+.check:first-of-type{border-top:0}
+.check input{width:20px;height:20px;margin-top:1px;flex:none}
+.check.done span{color:var(--mut);text-decoration:line-through}
+.guide p,.guide li{margin:5px 0}
+.guide ol,.guide ul{padding-left:20px;margin:6px 0}
+.note{font-size:12px;color:var(--mut)}
+.warnbox{background:#fbefe9;border:1px solid #efcfbf;border-radius:10px;padding:10px;font-size:14px}
+.okbox{background:#e9f2ea;border:1px solid #cfe3d2;border-radius:10px;padding:10px;font-size:14px}
+.sheet{position:fixed;inset:0;background:rgba(20,25,22,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet .body{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.sheet h2{margin:0 0 6px;font-size:18px}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t td,table.t th{border-top:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+table.t th{font-size:12px;color:var(--mut);font-weight:600}
+details{border-top:1px solid var(--line);padding:8px 0}
+details:first-of-type{border-top:0}
+summary{font-weight:600;cursor:pointer}
+#video{width:100%;border-radius:12px;background:#000;max-height:50vh}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;background:var(--pine);color:#fff;padding:9px 16px;border-radius:20px;z-index:30;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+#print{display:none}
+@media print{
+  body>*:not(#print){display:none!important}
+  #print{display:block;font-size:11pt;color:#000}
+  #print h1{font-size:18pt} #print h2{font-size:14pt;border-bottom:1px solid #000;margin-top:18pt;page-break-after:avoid}
+  #print table{width:100%;border-collapse:collapse} #print td,#print th{border:1px solid #999;padding:3pt 5pt;font-size:10pt;text-align:left;vertical-align:top}
+  #print .pb{page-break-before:always}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Tamarack Preparedness</h1>
+  <div class="sync" id="syncState"></div>
+</header>
+<main id="view"></main>
+<nav id="nav"></nav>
+<div id="print"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   Tamarack Preparedness — Railey family
+   Offline-first: everything lives on this device (IndexedDB) and syncs
+   to Dropbox "/Railey Preparedness" when a connection is available.
+   Data file: /Railey Preparedness/preparedness.json  (readable JSON)
+   Manuals:   /Railey Preparedness/manuals/
+   Photos for Claude: /Railey Preparedness/photos/inbox/
+   ===================================================================== */
+
+const APP_VERSION = '1.0.0';
+const ZXING_URL = 'https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';
+const COLS = ['supplies','equipment','manuals','contacts','checks','people'];
+
+/* ---------- small helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const now = () => Date.now();
+const uid = () => 'r' + now().toString(36) + Math.random().toString(36).slice(2, 8);
+// Local-calendar dates only (never UTC) — "YYYY-MM-DD"
+const pad = n => String(n).padStart(2, '0');
+const ymd = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parseYmd = s => { const [y,m,d] = String(s).split('-').map(Number); return new Date(y, m-1, d); };
+const daysUntil = s => Math.round((parseYmd(s) - parseYmd(ymd())) / 864e5);
+const addMonths = (s, n) => { const d = parseYmd(s); d.setMonth(d.getMonth() + Number(n)); return ymd(d); };
+const fmt = n => (Math.round(n * 10) / 10).toLocaleString();
+const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+function toast(msg, ms = 2200){ const t = document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(), ms); }
+
+/* ---------- IndexedDB ---------- */
+const DB = (() => {
+  let dbp;
+  const open = () => dbp || (dbp = new Promise((res, rej) => {
+    const r = indexedDB.open('tamarack-preparedness', 1);
+    r.onupgradeneeded = () => { const d = r.result; d.createObjectStore('kv'); d.createObjectStore('files'); d.createObjectStore('outbox'); };
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  }));
+  const tx = async (store, mode, fn) => { const d = await open(); return new Promise((res, rej) => { const t = d.transaction(store, mode); const s = t.objectStore(store); let out; Promise.resolve(fn(s)).then(v => out = v); t.oncomplete = () => res(out); t.onerror = () => rej(t.error); }); };
+  const req = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  return {
+    get: (st, k) => tx(st, 'readonly', s => req(s.get(k))),
+    put: (st, k, v) => tx(st, 'readwrite', s => req(s.put(v, k))),
+    del: (st, k) => tx(st, 'readwrite', s => req(s.delete(k))),
+    keys: (st) => tx(st, 'readonly', s => req(s.getAllKeys())),
+  };
+})();
+
+/* ---------- seed data (stable ids so every device seeds the same records) ---------- */
+const SEED_SUPPLIES = [
+ // [category, name, need, unit, extra]
+ ['Water','Stored drinking water',70,'gal',{perDay:'people',notes:'1 gal per person per day × 14 days'}],
+ ['Water','Water jugs / drums (food grade)',12,'each',{}],
+ ['Water','Gravity water filter',1,'each',{notes:'Plus spare elements'}],
+ ['Water','Unscented bleach / purification tablets',1,'each',{rotateMonths:12}],
+ ['Food','Shelf-stable meals',210,'meals',{kcal:600,notes:'5 people × 3 meals × 14 days; food the kids will eat'}],
+ ['Food','Rice, beans, oats (bulk)',50,'lb',{kcal:1600,notes:'~1,600 kcal per lb dry'}],
+ ['Food','Hard white wheat, #10 cans',12,'cans',{kcal:8500,notes:'Church store / Home Storage Center, case of 6. ~5.5 lb per can (~8,500 kcal, check label). 30-year shelf life. Needs a grain mill.'}],
+ ['Food','All-purpose flour, #10 cans',6,'cans',{kcal:6000,notes:'Church store, case of 6. ~6,000 kcal per can (check label). Rotate within ~10 years.'}],
+ ['Food','Hand-crank grain mill',1,'each',{notes:'Without power, stored wheat is useless without this'}],
+ ['Food','Yeast, baking powder, salt, oil, sugar/honey',1,'set',{rotateMonths:12,notes:'To turn wheat and flour into bread'}],
+ ['Food','Canned meat, fish, chili',40,'cans',{kcal:350}],
+ ['Food','Peanut butter',6,'jars',{kcal:2600}],
+ ['Food','Kid snacks & comfort food',14,'days',{}],
+ ['Food','Manual can opener',2,'each',{}],
+ ['Cooking','Camp stove or propane grill',1,'each',{notes:'Outdoors / ventilated only'}],
+ ['Cooking','Propane, 20 lb tanks (cooking)',2,'tanks',{}],
+ ['Heat','Off-grid heat source (wood stove / vented heater)',1,'each',{}],
+ ['Heat','Firewood (dry, covered)',1,'cord',{notes:'Enough for 2+ weeks of winter'}],
+ ['Heat','Sleeping bags rated 0–20°F',5,'each',{}],
+ ['Heat','Battery CO alarms',3,'each',{notes:'Every level + near bedrooms'}],
+ ['Fuel','Gasoline (stabilized)',40,'gal',{perDayFuel:6,rotateMonths:6,notes:'Generator ~0.5–0.75 gal/hr; set your real burn rate'}],
+ ['Fuel','Diesel',20,'gal',{rotateMonths:12}],
+ ['Fuel','Propane, 100 lb / large tank (heat & generator)',0,'gal',{notes:'Set to your tank size'}],
+ ['Fuel','Fuel stabilizer',2,'bottles',{rotateMonths:24}],
+ ['Power','Generator',1,'each',{notes:'Sized for well pump + furnace; see Equipment'}],
+ ['Power','12-gauge outdoor extension cords',4,'each',{}],
+ ['Power','Battery power station + solar panel',1,'each',{}],
+ ['Power','Vehicle inverter / 12V chargers',2,'each',{}],
+ ['Light','Headlamps',7,'each',{}],
+ ['Light','LED lanterns',3,'each',{}],
+ ['Light','AA batteries',48,'each',{rotateMonths:60}],
+ ['Light','AAA batteries',48,'each',{rotateMonths:60}],
+ ['Comms','NOAA weather radio (crank/battery)',1,'each',{}],
+ ['Comms','GMRS handheld radios',4,'each',{}],
+ ['Comms','Power banks',5,'each',{}],
+ ['Medical','First-aid kit (house, with trauma basics)',1,'each',{}],
+ ['Medical','First-aid kits (vehicles)',2,'each',{}],
+ ['Medical','Prescription buffer',14,'days',{notes:'Ask the pharmacist about early refills'}],
+ ['Medical','OTC meds: pain/fever (adult + kids), allergy, antidiarrheal, electrolytes',1,'kit',{rotateMonths:12}],
+ ['Medical','N95 masks',30,'each',{notes:'Wildfire smoke, illness, radiation fallout'}],
+ ['Medical','Box fan + MERV-13 filters (DIY air cleaner)',2,'each',{}],
+ ['Medical','Thermometer + pulse oximeter',1,'each',{notes:'COVID lesson: sick-room basics'}],
+ ['Sanitation','Bucket toilet kit (bags, litter/sawdust)',2,'kits',{}],
+ ['Sanitation','Toilet paper',40,'rolls',{notes:'COVID lesson: first thing to sell out'}],
+ ['Sanitation','Hand sanitizer / soap',6,'each',{}],
+ ['Sanitation','Heavy trash bags',2,'boxes',{}],
+ ['Sanitation','Feminine hygiene supplies',1,'month',{}],
+ ['Tools','Chainsaw + bar oil + spare chain',1,'set',{}],
+ ['Tools','Tarps, rope, duct tape, plastic sheeting',1,'set',{}],
+ ['Tools','Shovels',2,'each',{}],
+ ['Tools','Utility shutoff wrench',1,'each',{}],
+ ['Fire','ABC fire extinguishers',5,'each',{notes:'Kitchen, garage/shop, each vehicle'}],
+ ['Money','Cash in small bills',400,'$',{}],
+ ['Docs','Waterproof document pouch + encrypted USB',1,'each',{}],
+ ['Kids','Kids activity bin (games, books, crafts)',1,'each',{}],
+ ['Garden','Garden seeds + canning lids',1,'set',{notes:'COVID lesson: lids and seeds sold out in 2020'}],
+];
+const SEED_CONTACTS = [
+ ['Emergency','911','911','Fire, medical, law enforcement'],
+ ['County','Union County Emergency Services','541-963-1009','1106 K Ave, La Grande · em@union-county.org'],
+ ['Power','OTEC outage line','1-866-430-4265','Or text "outage" to 541-406-6980'],
+ ['Info','211info','211','Shelters, warming centers, assistance'],
+ ['Info','Oregon Poison Center','1-800-222-1222',''],
+ ['Family','Out-of-area contact','','Everyone texts this person "OK + where"'],
+ ['Family','Local backup adult (can pick up kids)','',''],
+ ['Family','Kids\' school(s)','','Know the release policy'],
+ ['Neighbors','Neighbor 1','','Who has a generator, tractor, medical skills?'],
+ ['Neighbors','Neighbor 2','',''],
+ ['Suppliers','Propane delivery','',''],
+ ['Suppliers','Firewood','',''],
+];
+const SEED_CHECKS = {
+ 'Do this week': ['Both phones signed up for Union County Everbridge alerts','Wireless Emergency Alerts turned on in both phones','OTEC outage text number saved (541-406-6980)','Answer: well pump type/voltage, heat source, generator size, fuel on hand','Out-of-area contact and meeting places chosen; kids\' cards made','Battery CO alarm on every level'],
+ 'This month': ['70 gal water stored','Two weeks of food on the shelf','Headlamps, lanterns, batteries, NOAA radio, GMRS radios','First-aid kit topped up; early prescription refills','Bug-out bags packed (see Bug-out bags)'],
+ 'Next 3 months': ['Generator sized for well pump + furnace','Electrician installs interlock or transfer switch','Off-grid heat + 2 weeks of fuel','Fuel storage and rotation schedule','Neighbor contact list','First aid / CPR class for both adults'],
+ 'Ongoing': ['Review this plan every 6 months (at the time changes)','Test generator under load monthly in winter','Evacuation drill with the kids before fire season','Rotate food, water, fuel (check Home → Due)','Consider a Technician ham license'],
+};
+const BAG_ADULT = ['3 days water (3 L in bag + filter bottle)','3 days food (2,000–2,500 kcal/day, no-cook)','Warm layer, hat, gloves, rain shell, wool socks','Sturdy shoes/boots','Headlamp + spare batteries','Power bank + cable','N95 masks (3) + work gloves','Meds for 7 days + glasses','Copy of ID + card with contacts and meeting places','Knife / multitool','Fire starter + lighter','Emergency bivy or mylar blanket','Small first-aid kit + tourniquet','Cash ($100 small bills)','Whistle','Map of Union County with routes marked'];
+const BAG_KID = ['Water bottle + 2 days snacks they like','Warm layer, hat, gloves, change of clothes','Headlamp','Card with parents\' numbers, out-of-area contact, meeting places','Comfort item + small game or book','Whistle','N95 or kid-size masks','Own meds (adult carries)'];
+const BAG_TRUCK = ['Full tank rule: never below half','Winter kit: blankets/sleeping bags, traction aids, tow strap, shovel','Jumper pack or cables','5 gal water + family snacks','Paper road map (Union, Baker, Umatilla, Wallowa)','GMRS radio + 12V charger','Fire extinguisher','First-aid kit','Chainsaw or bow saw for downed trees','Document pouch (grab from house)','Tire chains','Spare fuel can (empty unless evacuating)'];
+const SEED_PEOPLE = [['Matt','adult','M'],['Sarah','adult','F'],['Kid 1','child',''],['Kid 2','child',''],['Kid 3','child','']];
+
+function seedState(){
+  const t = 1; // very old timestamp: any real edit always wins over a seed
+  const s = { supplies:{}, equipment:{}, manuals:{}, contacts:{}, checks:{}, people:{}, settings:{household:5} };
+  for (const [cat,name,need,unit,x] of SEED_SUPPLIES){
+    const id = 'seed-s-' + slug(name);
+    s.supplies[id] = { id, category:cat, name, have:0, need, unit, location:'', expires:'', rotateMonths:x.rotateMonths||'', lastRotated:'', kcal:x.kcal||'', perDayFuel:x.perDayFuel||'', perDay:x.perDay||'', notes:x.notes||'', barcode:'', updatedAt:t };
+  }
+  SEED_CONTACTS.forEach(([group,role,phone,notes]) => { const id='seed-c-'+slug(role); s.contacts[id]={id,group,role,name:'',phone,notes,updatedAt:t}; });
+  let n = 0;
+  for (const [group, items] of Object.entries(SEED_CHECKS)) for (const text of items){ const id='seed-k-'+slug(group+'-'+text); s.checks[id]={id,group,text,done:false,order:n++,updatedAt:t}; }
+  const bags = {'Bug-out bag: Matt':BAG_ADULT,'Bug-out bag: Sarah':BAG_ADULT,'Bug-out bag: Kid 1':BAG_KID,'Bug-out bag: Kid 2':BAG_KID,'Bug-out bag: Kid 3':BAG_KID,'Vehicle bag: Tundra':BAG_TRUCK};
+  for (const [group, items] of Object.entries(bags)) for (const text of items){ const id='seed-k-'+slug(group+'-'+text); s.checks[id]={id,group,text,done:false,order:n++,bag:true,updatedAt:t}; }
+  SEED_PEOPLE.forEach(([name,kind,sex],i) => { const id='seed-p-'+(i+1); s.people[id]={id,name,kind,sex,age:'',weight:'',height:'',activity:'moderate',updatedAt:t}; });
+  return s;
+}
+
+/* ---------- state ---------- */
+let S = null;               // full data
+let settings = {};          // device-only settings (Dropbox tokens etc.)
+let tab = 'home', sub = {};
+async function load(){
+  S = await DB.get('kv', 'state');
+  if (!S){ S = seedState(); await save(false); }
+  // add any seed records introduced in later versions (never overwrites)
+  const seed = seedState();
+  for (const c of COLS) { S[c] = S[c] || {}; for (const [id, r] of Object.entries(seed[c] || {})) if (!S[c][id]) S[c][id] = r; }
+  S.settings = Object.assign({household:5}, S.settings || {});
+  settings = JSON.parse(localStorage.getItem('prep-device') || '{}');
+  settings.folder = settings.folder || '/Railey Preparedness';
+}
+let saveTimer;
+async function save(scheduleSync = true){
+  await DB.put('kv', 'state', S);
+  if (scheduleSync){ clearTimeout(saveTimer); saveTimer = setTimeout(() => Sync.run(true), 4000); }
+}
+const saveDevice = () => localStorage.setItem('prep-device', JSON.stringify(settings));
+function upsert(col, rec){ rec.updatedAt = now(); S[col][rec.id] = rec; return save(); }
+function remove(col, id){ const r = S[col][id]; if (!r) return; S[col][id] = { id, deleted:true, updatedAt:now() }; return save(); }
+const live = col => Object.values(S[col]).filter(r => !r.deleted);
+
+/* ---------- calculations ---------- */
+// USDA Dietary Guidelines estimated kcal/day for ages 2–17 [sedentary, moderate, active]
+const KID_KCAL = {
+ M:{2:[1000,1000,1000],3:[1000,1400,1400],4:[1200,1400,1600],5:[1200,1400,1600],6:[1400,1600,1800],7:[1400,1600,1800],8:[1400,1600,2000],9:[1600,1800,2000],10:[1600,1800,2200],11:[1800,2000,2200],12:[1800,2200,2400],13:[2000,2200,2600],14:[2000,2400,2800],15:[2200,2600,3000],16:[2400,2800,3200],17:[2400,2800,3200]},
+ F:{2:[1000,1000,1000],3:[1000,1200,1400],4:[1200,1400,1400],5:[1200,1400,1600],6:[1200,1400,1600],7:[1200,1600,1800],8:[1400,1600,1800],9:[1400,1600,1800],10:[1400,1800,2000],11:[1600,1800,2000],12:[1600,2000,2200],13:[1600,2000,2200],14:[1800,2000,2400],15:[1800,2000,2400],16:[1800,2000,2400],17:[1800,2000,2400]},
+};
+const ACT = { sedentary:['Sedentary',1.2,0], light:['Light',1.375,0], moderate:['Moderate',1.55,1], active:['Active',1.725,2], heavy:['Heavy labor',1.9,2] };
+function personKcal(p){
+  const age = Number(p.age), act = ACT[p.activity] || ACT.moderate;
+  let base = null, how = '';
+  if (age && age < 2){ base = 900; how = 'toddler estimate'; }
+  else if (age && age < 18){
+    const t = KID_KCAL[p.sex === 'F' ? 'F' : 'M'][Math.max(2, Math.min(17, Math.round(age)))];
+    base = t[act[2]]; how = 'USDA table by age';
+  } else if (age && p.weight && p.height){
+    const kg = p.weight * 0.4536, cm = p.height * 2.54;
+    const bmr = 10*kg + 6.25*cm - 5*age + (p.sex === 'F' ? -161 : 5);
+    base = bmr * act[1]; how = `BMR ${Math.round(bmr)} × ${act[1]}`;
+  } else if (p.kind === 'adult' || age >= 18){ base = (p.sex === 'F' ? 2000 : 2600) * (act[1]/1.55); how = 'default (add age/height/weight)'; }
+  else { base = 1800; how = 'default (add age)'; }
+  const cold = S.settings.coldMode ? 1.15 : 1;
+  return { kcal: Math.round(base * cold / 10) * 10, how: how + (cold > 1 ? ' + 15% cold/work' : ''), water: (S.settings.hotMode ? 1.5 : 1) * (age && age < 9 ? 0.75 : 1) };
+}
+function household(){
+  const ppl = live('people');
+  const per = ppl.map(p => ({ p, ...personKcal(p) }));
+  return { ppl: per, kcal: per.reduce((a,b)=>a+b.kcal,0), water: per.reduce((a,b)=>a+b.water,0) || S.settings.household };
+}
+function readiness(){
+  const sup = live('supplies').filter(s => Number(s.need) > 0);
+  const pct = sup.length ? sup.reduce((a,s)=>a+Math.min(1,(Number(s.have)||0)/Number(s.need)),0)/sup.length : 0;
+  const h = household();
+  const water = live('supplies').filter(s => s.category==='Water' && s.unit==='gal').reduce((a,s)=>a+(Number(s.have)||0),0);
+  const foodKcal = live('supplies').filter(s => s.category==='Food' && s.kcal).reduce((a,s)=>a+(Number(s.have)||0)*Number(s.kcal),0);
+  const fuels = live('supplies').filter(s => s.category==='Fuel' && Number(s.have) > 0);
+  const due = [];
+  for (const s of live('supplies')){
+    if (s.expires && daysUntil(s.expires) <= 60) due.push({ s, why: daysUntil(s.expires) < 0 ? 'expired' : `expires in ${daysUntil(s.expires)} d`, d: daysUntil(s.expires) });
+    if (s.rotateMonths && s.lastRotated){ const next = addMonths(s.lastRotated, s.rotateMonths); const d = daysUntil(next); if (d <= 30) due.push({ s, why: d < 0 ? 'rotation overdue' : `rotate in ${d} d`, d }); }
+  }
+  for (const e of live('equipment')) if (e.serviceEveryMonths && e.lastService){ const d = daysUntil(addMonths(e.lastService, e.serviceEveryMonths)); if (d <= 30) due.push({ e, why: d < 0 ? 'service overdue' : `service in ${d} d`, d }); }
+  due.sort((a,b)=>a.d-b.d);
+  return { pct, h, water, waterDays: water / h.water, foodKcal, foodDays: h.kcal ? foodKcal / h.kcal : 0, fuels, due };
+}
+
+/* ---------- UI shell ---------- */
+const TABS = [['home','⌂','Home'],['supplies','▦','Supplies'],['equipment','⚙','Equipment'],['plan','☰','Plan'],['more','•••','More']];
+function renderNav(){ $('#nav').innerHTML = TABS.map(([k,i,l]) => `<button class="${tab===k?'on':''}" onclick="go('${k}')"><span class="i">${i}</span>${l}</button>`).join(''); }
+function go(t, s){ tab = t; if (s !== undefined) sub[t] = s; renderNav(); render(); window.scrollTo(0,0); }
+function render(){ const v = $('#view'); v.innerHTML = ({home:vHome,supplies:vSupplies,equipment:vEquipment,plan:vPlan,more:vMore}[tab])(); renderSync(); }
+function sheet(html){ closeSheet(); const d = document.createElement('div'); d.className='sheet'; d.id='sheet'; d.innerHTML=`<div class="body">${html}</div>`; d.addEventListener('click', e => { if (e.target === d) closeSheet(); }); document.body.appendChild(d); }
+function closeSheet(){ const s = $('#sheet'); if (s) s.remove(); stopScan(); }
+
+/* ---------- HOME ---------- */
+function vHome(){
+  const r = readiness();
+  const pctTxt = Math.round(r.pct * 100);
+  const fuelLines = r.fuels.map(f => `<div class="m">${esc(f.name)}: <b>${fmt(f.have)} ${esc(f.unit)}</b>${f.perDayFuel ? ` · ~${fmt(f.have/f.perDayFuel)} days at ${f.perDayFuel} ${esc(f.unit)}/day` : ''}</div>`).join('') || '<div class="m">No fuel logged yet.</div>';
+  return `
+  <div class="card" style="background:var(--pine);color:#fff;border:0">
+    <div class="row"><div><div style="font-size:13px;opacity:.8">Power out? Fire? Start here.</div><div style="font-size:18px;font-weight:700">Emergency mode</div></div><span class="spacer"></span>
+    <button class="btn" style="background:var(--gold);border-color:var(--gold);color:#1d2420" onclick="go('plan','outage')">Outage</button>
+    <button class="btn red" onclick="go('plan','bugout')">Evacuate</button></div>
+  </div>
+  <div class="grid">
+    <div class="stat"><div class="k">Supplies vs. target</div><div class="v">${pctTxt}%</div><div class="bar"><i style="width:${pctTxt}%"></i></div></div>
+    <div class="stat"><div class="k">Water on hand</div><div class="v">${fmt(r.water)} gal</div><div class="s">${fmt(r.waterDays)} days for ${r.h.ppl.length || S.settings.household} people</div></div>
+    <div class="stat"><div class="k">Food on hand</div><div class="v">${r.foodKcal ? fmt(r.foodDays) + ' days' : '—'}</div><div class="s">${r.foodKcal ? Math.round(r.foodKcal).toLocaleString() + ' kcal stored' : 'Add kcal per unit on food items'} · need ${r.h.kcal.toLocaleString()}/day</div></div>
+    <div class="stat"><div class="k">Fuel</div>${fuelLines}</div>
+  </div>
+  <div class="card" style="margin-top:12px"><h2>Due soon</h2>
+    ${r.due.length ? r.due.slice(0,12).map(d => `<div class="item"><div class="main"><div class="t">${esc((d.s||d.e).name)}</div><div class="m">${esc(d.why)}</div></div><span class="tag ${d.d<0?'bad':'warn'}">${d.d<0?'Now':'Soon'}</span></div>`).join('') : '<div class="note">Nothing expiring or due. Add expiry dates and rotation intervals to supplies to get reminders here.</div>'}
+  </div>
+  <div class="card"><h2>Biggest gaps</h2>${gaps()}</div>
+  <div class="card"><h2>Next steps</h2>${checkList(live('checks').filter(c=>!c.bag && !c.done).sort((a,b)=>a.order-b.order).slice(0,6), true)}
+    <button class="btn alt sm" style="margin-top:8px" onclick="go('plan','todo')">All checklists</button></div>`;
+}
+function gaps(){
+  const g = live('supplies').filter(s => Number(s.need) > 0 && (Number(s.have)||0) < Number(s.need)).map(s => ({ s, f:(Number(s.have)||0)/Number(s.need) })).sort((a,b)=>a.f-b.f).slice(0,8);
+  if (!g.length) return '<div class="okbox">Every supply target is met.</div>';
+  return g.map(({s,f}) => `<div class="item" onclick="editSupply('${s.id}')"><div class="main"><div class="t">${esc(s.name)}</div><div class="m">${fmt(s.have||0)} of ${fmt(s.need)} ${esc(s.unit)}</div><div class="bar"><i style="width:${Math.round(f*100)}%;background:${f<.34?'var(--bad)':f<.75?'var(--warn)':'var(--moss)'}"></i></div></div></div>`).join('');
+}
+
+/* ---------- SUPPLIES ---------- */
+function vSupplies(){
+  const all = live('supplies');
+  const cats = [...new Set(all.map(s => s.category))];
+  const cat = sub.supplies || 'All';
+  const q = (sub.q || '').toLowerCase();
+  let list = all.filter(s => (cat==='All' || (cat==='Short' ? (Number(s.have)||0) < Number(s.need) : s.category===cat)) && (!q || (s.name+' '+s.location+' '+s.notes).toLowerCase().includes(q)));
+  list.sort((a,b) => a.category.localeCompare(b.category) || a.name.localeCompare(b.name));
+  return `
+  <div class="row" style="margin-bottom:10px"><input placeholder="Search supplies" value="${esc(sub.q||'')}" oninput="sub.q=this.value;render();this.focus();this.setSelectionRange(this.value.length,this.value.length)" style="flex:1">
+    <button class="btn" onclick="editSupply()">+ Add</button><button class="btn alt" onclick="openScan()">Scan</button></div>
+  <div class="chips">${['All','Short',...cats].map(c => `<span class="chip ${c===cat?'on':''}" onclick="go('supplies','${esc(c)}')">${esc(c)}</span>`).join('')}</div>
+  <div class="card">${list.map(supplyRow).join('') || '<div class="note">Nothing here.</div>'}</div>`;
+}
+function supplyRow(s){
+  const have = Number(s.have)||0, need = Number(s.need)||0;
+  const st = !need ? '' : have >= need ? '<span class="tag ok">Have</span>' : have > 0 ? '<span class="tag warn">Short</span>' : '<span class="tag bad">Need</span>';
+  const exp = s.expires ? `<span class="tag ${daysUntil(s.expires)<0?'bad':daysUntil(s.expires)<=60?'warn':''}">exp ${esc(s.expires)}</span>` : '';
+  return `<div class="item"><div class="main" onclick="editSupply('${s.id}')"><div class="t">${esc(s.name)}</div>
+    <div class="m">${st}${exp}${esc(s.category)}${s.location ? ' · ' + esc(s.location) : ''} · need ${fmt(need)} ${esc(s.unit)}</div></div>
+    <div class="qty"><button onclick="bump('${s.id}',-1)">−</button><b>${fmt(have)}</b><button onclick="bump('${s.id}',1)">+</button></div></div>`;
+}
+function bump(id, d){ const s = S.supplies[id]; s.have = Math.max(0, (Number(s.have)||0) + d); upsert('supplies', s); render(); }
+function editSupply(id, preset = {}){
+  const s = id ? { ...S.supplies[id] } : { id: uid(), category: 'Food', name:'', have:0, need:0, unit:'each', location:'', expires:'', rotateMonths:'', lastRotated:'', kcal:'', perDayFuel:'', notes:'', barcode:'', ...preset };
+  const cats = [...new Set([...live('supplies').map(x=>x.category), 'Water','Food','Cooking','Heat','Fuel','Power','Light','Comms','Medical','Sanitation','Tools','Fire','Money','Docs','Kids','Garden','Other'])];
+  sheet(`<h2>${id ? 'Edit supply' : 'Add supply'}</h2>
+  <label>Name</label><input id="f-name" value="${esc(s.name)}">
+  <div class="two"><div><label>Category</label><select id="f-category">${cats.map(c=>`<option ${c===s.category?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
+  <div><label>Unit</label><input id="f-unit" value="${esc(s.unit)}"></div></div>
+  <div class="two"><div><label>Have</label><input id="f-have" type="number" inputmode="decimal" value="${esc(s.have)}"></div><div><label>Need (target)</label><input id="f-need" type="number" inputmode="decimal" value="${esc(s.need)}"></div></div>
+  <label>Where it's stored</label><input id="f-location" value="${esc(s.location)}" placeholder="e.g. Pantry, shop shelf 2, Tundra">
+  <div class="two"><div><label>Expires</label><input id="f-expires" type="date" value="${esc(s.expires)}"></div><div><label>Rotate every (months)</label><input id="f-rotateMonths" type="number" value="${esc(s.rotateMonths)}"></div></div>
+  <div class="two"><div><label>Last rotated / bought</label><input id="f-lastRotated" type="date" value="${esc(s.lastRotated)}"></div><div><label>Calories per unit (food)</label><input id="f-kcal" type="number" value="${esc(s.kcal)}"></div></div>
+  <div class="two"><div><label>Use per day in an outage (fuel)</label><input id="f-perDayFuel" type="number" inputmode="decimal" value="${esc(s.perDayFuel)}"></div><div><label>Barcode</label><input id="f-barcode" value="${esc(s.barcode)}"></div></div>
+  <label>Notes</label><textarea id="f-notes">${esc(s.notes)}</textarea>
+  <div class="row" style="margin-top:12px"><button class="btn" onclick="saveSupply('${s.id}')">Save</button><button class="btn alt" onclick="closeSheet()">Cancel</button><span class="spacer"></span>
+  ${id ? `<button class="btn alt sm" onclick="markRotated('${s.id}')">Rotated today</button><button class="btn red sm" onclick="if(confirm('Delete this supply?')){remove('supplies','${s.id}');closeSheet();render()}">Delete</button>` : ''}</div>`);
+  window._editing = s;
+}
+function readForm(rec, fields){ for (const f of fields){ const el = $('#f-' + f); if (!el) continue; rec[f] = el.type === 'number' ? (el.value === '' ? '' : Number(el.value)) : el.value.trim(); } return rec; }
+function saveSupply(){ const s = readForm(window._editing, ['name','category','unit','have','need','location','expires','rotateMonths','lastRotated','kcal','perDayFuel','barcode','notes']); if (!s.name) return toast('Give it a name'); upsert('supplies', s); closeSheet(); render(); toast('Saved'); }
+function markRotated(id){ const s = S.supplies[id]; s.lastRotated = ymd(); upsert('supplies', s); closeSheet(); render(); toast('Marked rotated today'); }
+
+/* ---------- EQUIPMENT + MANUALS ---------- */
+function vEquipment(){
+  const eq = live('equipment').sort((a,b)=>a.name.localeCompare(b.name));
+  return `<div class="row" style="margin-bottom:10px"><div class="note" style="flex:1">Generators, stoves, radios, saws, pumps, vehicles — each with its manual and service log. Manuals are stored on this device so they open with no internet.</div>
+  <button class="btn" onclick="editEquip()">+ Add</button></div>
+  <div class="card">${eq.map(e => {
+    const mans = live('manuals').filter(m => m.equipmentId === e.id);
+    const due = e.serviceEveryMonths && e.lastService ? daysUntil(addMonths(e.lastService, e.serviceEveryMonths)) : null;
+    return `<div class="item" onclick="showEquip('${e.id}')"><div class="main"><div class="t">${esc(e.name)}</div><div class="m">${esc([e.make,e.model].filter(Boolean).join(' '))}${e.location?' · '+esc(e.location):''}</div>
+    <div class="m">${mans.length ? `<span class="tag ok">${mans.length} manual${mans.length>1?'s':''}</span>` : '<span class="tag">no manual</span>'}${due!==null ? `<span class="tag ${due<0?'bad':due<=30?'warn':'ok'}">service ${due<0?'overdue':'in '+due+' d'}</span>`:''}</div></div><span>›</span></div>`;
+  }).join('') || '<div class="note">No equipment yet. Add the generator first, or send Claude a photo of each nameplate (More → Photos for Claude) and it will fill these in and find the manuals.</div>'}</div>
+  <div class="card"><h2>All manuals</h2>${live('manuals').map(manualRow).join('') || '<div class="note">None yet.</div>'}</div>`;
+}
+function manualRow(m){
+  const eq = S.equipment[m.equipmentId];
+  return `<div class="item"><div class="main" onclick="openManual('${m.id}')"><div class="t">${esc(m.title)}</div><div class="m">${eq && !eq.deleted ? esc(eq.name) + ' · ' : ''}${m.size ? Math.round(m.size/1024) + ' KB · ' : ''}<span id="mstate-${m.id}">…</span></div></div>
+  <button class="btn alt sm" onclick="openManual('${m.id}')">Open</button></div>`;
+}
+async function markManualStates(){ for (const m of live('manuals')){ const el = $('#mstate-'+m.id); if (!el) continue; const b = await DB.get('files', m.id); el.textContent = b ? 'on this device' : (m.dropboxPath ? 'in Dropbox (downloads on next sync)' : (m.url ? 'web link only' : 'missing')); } }
+function showEquip(id){
+  const e = S.equipment[id]; const mans = live('manuals').filter(m => m.equipmentId === id);
+  const log = (e.log || []).slice().sort((a,b)=>b.date.localeCompare(a.date));
+  sheet(`<h2>${esc(e.name)}</h2><div class="note">${esc([e.make,e.model,e.serial && 'S/N '+e.serial].filter(Boolean).join(' · '))}</div>
+  <table class="t" style="margin-top:8px">${[['Location',e.location],['Fuel',e.fuel],['Specs',e.specs],['Parts / filters',e.parts],['Service every',e.serviceEveryMonths && e.serviceEveryMonths+' months'],['Last service',e.lastService],['Online manual',e.url && `<a href="${esc(e.url)}" target="_blank" rel="noopener">link</a>`],['Notes',e.notes]].filter(r=>r[1]).map(([k,v])=>`<tr><th>${k}</th><td>${k==='Online manual'?v:esc(v)}</td></tr>`).join('')}</table>
+  <h3>Manuals</h3>${mans.map(manualRow).join('') || '<div class="note">No manual on file.</div>'}
+  <div class="row" style="margin:8px 0"><label class="btn alt sm" style="margin:0;color:var(--pine)">Add PDF/photo<input type="file" accept="application/pdf,image/*" hidden onchange="addManual('${id}', this.files[0])"></label></div>
+  <h3>Service log</h3>
+  <div class="row"><input id="logtxt" placeholder="e.g. Oil change, new spark plug" style="flex:1"><button class="btn sm" onclick="addLog('${id}')">Log today</button></div>
+  ${log.map(l => `<div class="item"><div class="main"><div class="t">${esc(l.text)}</div><div class="m">${esc(l.date)}</div></div></div>`).join('')}
+  <div class="row" style="margin-top:12px"><button class="btn" onclick="editEquip('${id}')">Edit</button><button class="btn alt" onclick="closeSheet()">Close</button></div>`);
+  markManualStates();
+}
+function editEquip(id){
+  const e = id ? { ...S.equipment[id] } : { id: uid(), name:'', make:'', model:'', serial:'', location:'', fuel:'', specs:'', parts:'', serviceEveryMonths:'', lastService:'', url:'', notes:'', barcode:'', log:[] };
+  sheet(`<h2>${id?'Edit':'Add'} equipment</h2>
+  <label>Name</label><input id="f-name" value="${esc(e.name)}" placeholder="e.g. Generator">
+  <div class="two"><div><label>Make</label><input id="f-make" value="${esc(e.make)}"></div><div><label>Model</label><input id="f-model" value="${esc(e.model)}"></div></div>
+  <div class="two"><div><label>Serial #</label><input id="f-serial" value="${esc(e.serial)}"></div><div><label>Location</label><input id="f-location" value="${esc(e.location)}"></div></div>
+  <div class="two"><div><label>Fuel</label><input id="f-fuel" value="${esc(e.fuel)}" placeholder="Gas / diesel / propane / battery"></div><div><label>Barcode</label><input id="f-barcode" value="${esc(e.barcode)}"></div></div>
+  <label>Specs (watts, surge, tank size, run time…)</label><textarea id="f-specs">${esc(e.specs)}</textarea>
+  <label>Parts / filters / oil type</label><input id="f-parts" value="${esc(e.parts)}">
+  <div class="two"><div><label>Service every (months)</label><input id="f-serviceEveryMonths" type="number" value="${esc(e.serviceEveryMonths)}"></div><div><label>Last service</label><input id="f-lastService" type="date" value="${esc(e.lastService)}"></div></div>
+  <label>Online manual link</label><input id="f-url" value="${esc(e.url)}">
+  <label>Notes</label><textarea id="f-notes">${esc(e.notes)}</textarea>
+  <div class="row" style="margin-top:12px"><button class="btn" onclick="saveEquip()">Save</button><button class="btn alt" onclick="closeSheet()">Cancel</button><span class="spacer"></span>
+  ${id?`<button class="btn red sm" onclick="if(confirm('Delete this equipment?')){remove('equipment','${id}');closeSheet();render()}">Delete</button>`:''}</div>`);
+  window._editing = e;
+}
+function saveEquip(){ const e = readForm(window._editing, ['name','make','model','serial','location','fuel','barcode','specs','parts','serviceEveryMonths','lastService','url','notes']); if (!e.name) return toast('Give it a name'); upsert('equipment', e); closeSheet(); render(); toast('Saved'); }
+function addLog(id){ const t = $('#logtxt').value.trim(); if (!t) return; const e = S.equipment[id]; e.log = (e.log||[]).concat({ date: ymd(), text: t }); e.lastService = ymd(); upsert('equipment', e); showEquip(id); }
+async function addManual(eqId, file){
+  if (!file) return;
+  const id = uid();
+  await DB.put('files', id, file);
+  await upsert('manuals', { id, equipmentId: eqId, title: file.name.replace(/\.[^.]+$/, ''), fileName: file.name, mime: file.type, size: file.size, dropboxPath: '' });
+  toast('Manual saved on this device'); showEquip(eqId);
+}
+async function openManual(id){
+  const m = S.manuals[id]; const b = await DB.get('files', id);
+  if (b){ const url = URL.createObjectURL(b); const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); return; }
+  if (m.url) return window.open(m.url, '_blank');
+  toast(m.dropboxPath ? 'Not downloaded yet. Sync once while online.' : 'File missing on this device');
+}
+
+/* ---------- PLAN (guides, contacts, checklists, calculator) ---------- */
+const PLAN_TABS = [['outage','Outage'],['bugout','Bug-out bags'],['calc','Food & water'],['contacts','Contacts'],['todo','Checklists'],['covid','COVID lessons'],['radiation','Radiation'],['smoke','Smoke & fire'],['radio','Radio & info']];
+function vPlan(){
+  const p = sub.plan || 'outage';
+  return `<div class="chips">${PLAN_TABS.map(([k,l]) => `<span class="chip ${k===p?'on':''}" onclick="go('plan','${k}')">${l}</span>`).join('')}</div>` + ({outage:gOutage,bugout:gBugout,calc:vCalc,contacts:vContacts,todo:vTodo,covid:gCovid,radiation:gRadiation,smoke:gSmoke,radio:gRadio}[p])();
+}
+function checkList(items, small){
+  return items.map(c => `<label class="check ${c.done?'done':''}" style="color:var(--ink);font-size:15px;margin:0"><input type="checkbox" ${c.done?'checked':''} onchange="toggleCheck('${c.id}',this.checked)"><span>${esc(c.text)}</span></label>`).join('') || (small ? '<div class="okbox">All done.</div>' : '');
+}
+function toggleCheck(id, v){ const c = S.checks[id]; c.done = v; upsert('checks', c); setTimeout(render, 150); }
+function addCheck(group){ const t = prompt('Add item to "' + group + '"'); if (!t) return; upsert('checks', { id: uid(), group, text: t, done:false, order: now(), bag: /bag/i.test(group) }); render(); }
+function groupBlocks(filterFn){
+  const groups = {};
+  live('checks').filter(filterFn).sort((a,b)=>a.order-b.order).forEach(c => (groups[c.group] = groups[c.group] || []).push(c));
+  return Object.entries(groups).map(([g, items]) => { const d = items.filter(i=>i.done).length;
+    return `<div class="card"><div class="row"><h2 style="margin:0;flex:1">${esc(g)}</h2><span class="tag ${d===items.length?'ok':''}">${d}/${items.length}</span></div>${checkList(items)}<button class="btn alt sm" style="margin-top:8px" onclick="addCheck('${esc(g).replace(/'/g,"\\'")}')">+ Item</button></div>`; }).join('');
+}
+const vTodo = () => groupBlocks(c => !c.bag);
+
+function gOutage(){ return `<div class="card guide">
+<h2>Power is out — what we do</h2>
+<p><b>Stay or go?</b> Stay if the house is safe and the warm room stays warm. Go now on a Level 3 notice, fire or heavy smoke nearby, or if the warm room can't stay above ~50°F.</p>
+<h3>First hour</h3><ol>
+<li>Headcount. Everyone to the warm room with headlamps.</li>
+<li>Check OTEC: text "outage" to 541-406-6980 or call 1-866-430-4265. Turn on the NOAA radio.</li>
+<li>Fill tubs and every jug while the well pressure tank still has water.</li>
+<li>Unplug electronics (surge when power returns).</li>
+<li>Text the out-of-area contact.</li></ol>
+<h3>First 24 hours</h3><ol>
+<li>Generator outside, away from windows. Run well pump, fridge, furnace in blocks (pump 1–2 hr to refill, fridge 1 hr on / 3 off).</li>
+<li>Start heat in the warm room. Check CO alarms.</li>
+<li>Count fuel, water, food (this app). Set a daily ration.</li>
+<li>Check on neighbors, especially anyone older or alone.</li>
+<li>Vehicles fueled; don't drive unless needed. Watch TripCheck for I-84 and OR-82.</li></ol>
+<h3>Days 2–3</h3><ol><li>Routine: generator hours, meals, chores, school activities for the kids.</li><li>Bucket toilet if the well or septic is down.</li><li>Short Starlink sessions on battery for news and contact.</li><li>By day 3 decide: stay, or move to family, a warming center or a shelter.</li></ol>
+<h3>Days 4–14</h3><ol><li>Stretch fuel: shorter runs, cook once a day.</li><li>Pool with neighbors: equipment, chainsaw and tractor work on roads and driveways, water hauling.</li><li>Keep everyone hydrated; treat any questionable water.</li><li>Log what's used daily (update counts here).</li></ol>
+<h3>Winter specifics for the valley</h3><ul>
+<li>Close off the house; blankets over doorways; everyone sleeps in the warm room in rated bags.</li>
+<li>Drip faucets, open sink cabinets. Past 24 hours below freezing with no heat: drain the lines.</li>
+<li>A full freezer holds ~48 hours closed; the fridge ~4. Snow outdoors in coolers works in January.</li></ul>
+<div class="warnbox"><b>Generator rules:</b> outdoors only — never the garage or shop, even with the door open. No "suicide cord" backfeeding (it can kill OTEC lineworkers); use cords or an electrician-installed interlock. Battery CO alarms on every level. Refuel only when cool.</div>
+<h3>When power returns</h3><ul><li>Plug in one thing at a time.</li><li>Toss fridge food that sat above 40°F more than 2 hours.</li><li>Restock, then fix what ran short in this app.</li></ul>
+</div>`; }
+
+function gBugout(){
+  return `<div class="card guide"><h2>Bug-out: leaving in 10 minutes</h2>
+<p>For us, leaving is most likely a <b>summer or fall wildfire</b> or a <b>winter house failure</b> (no heat, burst pipes). Oregon's levels: <b>1 Be Ready</b> (bags by the door, trucks backed in, animals ready), <b>2 Be Set</b> (load up, move animals early, ready in 10 min), <b>3 Go Now</b> (leave; text the out-of-area contact once safe). A Level 3 may come with no Level 1 or 2. Leave whenever it feels unsafe.</p>
+<h3>Routes (fill in and drive each once a year)</h3>
+${routeFields()}
+<h3>10-minute grab list</h3><ol><li>Kids and bug-out bags</li><li>Document pouch + cash</li><li>Fridge meds + phone chargers</li><li>Laptops + backup drive (Revit work)</li><li>Pet food / animals</li><li>Starlink Mini + battery station</li></ol>
+<h3>If time allows (30 minutes)</h3><ul><li>Close all windows and doors, leave them unlocked for firefighters, lights on outside.</li><li>Move propane cylinders and fuel cans away from the house.</li><li>Hoses connected; sprinkler on the roof only if water pressure allows.</li><li>Equipment: if the excavator or tractor can't be moved, park it on bare ground away from buildings.</li></ul>
+<p class="note">Bags are packed for a 72-hour stay away from home and the climate here: nights below freezing much of the year, smoke in summer.</p></div>`
+  + groupBlocks(c => c.bag);
+}
+function routeFields(){
+  const r = S.settings.routes || {};
+  const f = (k, l, ph) => `<label>${l}</label><input value="${esc(r[k]||'')}" placeholder="${ph}" onchange="setRoute('${k}',this.value)">`;
+  return f('primary','Primary route','e.g. toward La Grande, then I-84') + f('secondary','Secondary route (opposite direction)','e.g. north on OR-82 / back roads') + f('dest','Destination','Relative\'s house, town') + f('backup','Backup destination','County / Red Cross shelter') + f('meet','Meeting place if separated','');
+}
+function setRoute(k, v){ S.settings.routes = S.settings.routes || {}; S.settings.routes[k] = v; S.settings.updatedAt = now(); save(); }
+
+function vCalc(){
+  const h = household();
+  const r = readiness();
+  return `<div class="card"><h2>Food & water calculator</h2>
+  <p class="note">Calories for adults use the Mifflin-St Jeor formula × activity. Kids use USDA estimates by age, sex and activity. These are planning estimates for stocking food, not diet advice. In a winter outage everyone burns more, so turn on cold/work mode when you plan for winter.</p>
+  <div class="row"><label class="check" style="border:0;margin:0"><input type="checkbox" ${S.settings.coldMode?'checked':''} onchange="S.settings.coldMode=this.checked;S.settings.updatedAt=now();save();render()"><span>Cold weather / heavy work (+15% calories)</span></label></div>
+  <div class="row"><label class="check" style="border:0;margin:0"><input type="checkbox" ${S.settings.hotMode?'checked':''} onchange="S.settings.hotMode=this.checked;S.settings.updatedAt=now();save();render()"><span>Hot weather / hard labor (+50% water)</span></label></div>
+  <table class="t" style="margin-top:8px"><tr><th>Person</th><th>kcal/day</th><th>Water gal/day</th><th></th></tr>
+  ${h.ppl.map(({p,kcal,water,how}) => `<tr><td><b>${esc(p.name)}</b><div class="note">${esc(how)}</div></td><td>${kcal.toLocaleString()}</td><td>${fmt(water)}</td><td><button class="btn alt sm" onclick="editPerson('${p.id}')">Edit</button></td></tr>`).join('')}
+  <tr><th>Household</th><th>${h.kcal.toLocaleString()}</th><th>${fmt(h.water)}</th><th></th></tr></table>
+  <button class="btn alt sm" style="margin-top:8px" onclick="editPerson()">+ Person</button></div>
+  <div class="card"><h2>What we have lasts</h2>
+  <div class="grid"><div class="stat"><div class="k">Food</div><div class="v">${fmt(r.foodDays)} days</div><div class="s">${Math.round(r.foodKcal).toLocaleString()} kcal stored</div></div>
+  <div class="stat"><div class="k">Water</div><div class="v">${fmt(r.waterDays)} days</div><div class="s">${fmt(r.water)} gal stored</div></div></div>
+  <h3>For 14 days we need</h3><ul class="guide"><li><b>${Math.round(h.kcal*14).toLocaleString()} kcal</b> of food (about ${Math.round(h.kcal*14/1600)} lb of dry rice/beans/oats equivalent)</li><li><b>${Math.ceil(h.water*14)} gal</b> of drinking water, plus washing water</li></ul>
+  <p class="note">Food days count only items with "calories per unit" filled in. Example values: canned meals ~350–600 per can, peanut butter ~2,600 per jar, dry rice/beans ~1,600 per lb.</p></div>`;
+}
+function editPerson(id){
+  const p = id ? { ...S.people[id] } : { id: uid(), name:'', kind:'child', sex:'', age:'', weight:'', height:'', activity:'moderate' };
+  sheet(`<h2>${id?'Edit':'Add'} person</h2>
+  <label>Name</label><input id="f-name" value="${esc(p.name)}">
+  <div class="three"><div><label>Age</label><input id="f-age" type="number" value="${esc(p.age)}"></div><div><label>Sex</label><select id="f-sex"><option value="">—</option><option value="M" ${p.sex==='M'?'selected':''}>M</option><option value="F" ${p.sex==='F'?'selected':''}>F</option></select></div>
+  <div><label>Activity</label><select id="f-activity">${Object.entries(ACT).map(([k,[l]])=>`<option value="${k}" ${k===p.activity?'selected':''}>${l}</option>`).join('')}</select></div></div>
+  <div class="two"><div><label>Weight (lb) — adults</label><input id="f-weight" type="number" value="${esc(p.weight)}"></div><div><label>Height (in) — adults</label><input id="f-height" type="number" value="${esc(p.height)}"></div></div>
+  <p class="note">Stored only in this app and your Dropbox.</p>
+  <div class="row" style="margin-top:12px"><button class="btn" onclick="savePerson()">Save</button><button class="btn alt" onclick="closeSheet()">Cancel</button><span class="spacer"></span>${id?`<button class="btn red sm" onclick="remove('people','${id}');closeSheet();render()">Remove</button>`:''}</div>`);
+  window._editing = p;
+}
+function savePerson(){ const p = readForm(window._editing, ['name','age','sex','activity','weight','height']); p.kind = Number(p.age) >= 18 ? 'adult' : (p.age === '' ? p.kind : 'child'); upsert('people', p); closeSheet(); render(); }
+
+function vContacts(){
+  const groups = {}; live('contacts').forEach(c => (groups[c.group] = groups[c.group] || []).push(c));
+  return Object.entries(groups).map(([g, list]) => `<div class="card"><h2>${esc(g)}</h2>${list.map(c => `<div class="item"><div class="main" onclick="editContact('${c.id}')"><div class="t">${esc(c.role)}${c.name ? ' — ' + esc(c.name) : ''}</div><div class="m">${esc(c.notes)}</div></div>${c.phone ? `<a class="btn alt sm" href="tel:${esc(c.phone.replace(/[^0-9+]/g,''))}">${esc(c.phone)}</a>` : `<button class="btn alt sm" onclick="editContact('${c.id}')">Add #</button>`}</div>`).join('')}</div>`).join('')
+   + `<button class="btn" onclick="editContact()">+ Contact</button>`;
+}
+function editContact(id){
+  const c = id ? { ...S.contacts[id] } : { id: uid(), group:'Family', role:'', name:'', phone:'', notes:'' };
+  sheet(`<h2>${id?'Edit':'Add'} contact</h2>
+  <div class="two"><div><label>Group</label><input id="f-group" value="${esc(c.group)}"></div><div><label>Role</label><input id="f-role" value="${esc(c.role)}"></div></div>
+  <div class="two"><div><label>Name</label><input id="f-name" value="${esc(c.name)}"></div><div><label>Phone</label><input id="f-phone" type="tel" value="${esc(c.phone)}"></div></div>
+  <label>Notes</label><input id="f-notes" value="${esc(c.notes)}">
+  <div class="row" style="margin-top:12px"><button class="btn" onclick="saveContact()">Save</button><button class="btn alt" onclick="closeSheet()">Cancel</button><span class="spacer"></span>${id?`<button class="btn red sm" onclick="remove('contacts','${id}');closeSheet();render()">Delete</button>`:''}</div>`);
+  window._editing = c;
+}
+function saveContact(){ upsert('contacts', readForm(window._editing, ['group','role','name','phone','notes'])); closeSheet(); render(); }
+
+function gCovid(){ return `<div class="card guide"><h2>Lessons from COVID, applied to us</h2>
+<p>COVID wasn't a grid-down event. It was a long, slow disruption: supply chains, school, work, medical care and income all strained at once for months. These are the lessons that fit a rural family of five.</p>
+<h3>1. Everyday items run out first</h3><ul><li>Toilet paper, cleaning supplies, flour, yeast, canning lids, OTC kids' fever medicine and freezers all sold out in 2020.</li><li>Keep a 30–90 day <b>working pantry</b> of what we already use, rotated first-in, first-out. It costs nothing extra over time.</li><li>Buy one extra each trip ("copy canning") instead of one big stock-up.</li></ul>
+<h3>2. Medicine and medical care</h3><ul><li>Keep a buffer of prescriptions; ask the pharmacist or insurer about 90-day fills.</li><li>Kids' fever and pain reducers in the right forms for each child's weight. Check the dosing chart on the label.</li><li>Clinics and hospitals got overwhelmed and delayed routine care. Keep first-aid skills and supplies current.</li><li>Set up telehealth access with your clinic before you need it.</li></ul>
+<h3>3. Sick room plan</h3><ul><li>Pick a room (ideally with its own bathroom) to isolate one sick person.</li><li>Stock: thermometer, pulse oximeter, masks, gloves, electrolytes, disposable plates, a bin of sick-day supplies.</li><li>Decide who is the caregiver so both parents aren't exposed.</li></ul>
+<h3>4. Work and school from home</h3><ul><li>Matt's Revit work kept going remotely. Starlink is now a backup connection for the house too.</li><li>Kids' school went online with almost no notice. Have a device per school kid, a printer with ink and paper, and a daily routine.</li><li>Keep work files synced (Dropbox) so work continues from any device.</li></ul>
+<h3>5. Money and income</h3><ul><li>Contract work can slow suddenly. Aim for a cash cushion of several months of expenses.</li><li>Keep some cash at home. Card systems and banks had disruptions.</li><li>Know which bills can be paused, and what aid exists (211 is the starting point).</li></ul>
+<h3>6. Parts and lead times</h3><ul><li>Generators, appliances, vehicle and equipment parts had months-long backorders.</li><li>Keep spares for critical equipment: oil, filters, spark plugs, belts, chains, tires, well pressure switch.</li></ul>
+<h3>7. Local food beats long supply chains</h3><ul><li>Line up local sources now: a beef or pork share from a valley rancher, eggs, a garden and the seeds to plant it.</li><li>Canning and freezing take supplies (lids, jars, freezer space) that also sold out.</li></ul>
+<h3>8. Information</h3><ul><li>Rumors spread faster than facts. Pick trusted sources ahead of time: Union County Emergency Services, the county public health office, Oregon OEM, the NWS.</li></ul>
+<h3>9. People</h3><ul><li>Isolation was hard on kids and older neighbors. Keep a church and neighbor phone tree, and a plan to check on people.</li><li>Routine, outdoor work and chores keep kids steady during long disruptions.</li></ul></div>`; }
+
+function gRadiation(){ return `<div class="card guide"><h2>Radiation emergency</h2>
+<p><b>The rule: Get inside. Stay inside. Stay tuned.</b> This is CDC guidance for any radiation emergency: nuclear plant accident, dirty bomb, or nuclear detonation.</p>
+<h3>What could reach us</h3><ul>
+<li><b>Columbia Generating Station / Hanford</b> (Richland, WA, roughly 130 miles northwest). An accident there would most likely mean fallout warnings and food or water advisories, not evacuation.</li>
+<li><b>Transport accident</b> on I-84 or the rail line through La Grande: local and short-lived. Follow county instructions.</li>
+<li><b>Nuclear detonation:</b> very unlikely here, but fallout can travel hundreds of miles downwind. Sheltering is what protects you.</li></ul>
+<h3>If it happens</h3><ol>
+<li><b>Get inside right away.</b> Cars don't protect you. Get the kids in from the yard and bring pets inside.</li>
+<li>Go to the <b>middle of the house or the basement</b>, away from the walls and roof. Fallout settles on the outside of the building. Distance and mass (earth, concrete, stacked water and food) block radiation.</li>
+<li>Close and lock windows and doors. Turn off any fans, swamp cooler or HVAC that pulls in outside air.</li>
+<li><b>If you were outside:</b> take off the outer layer of clothes, bag it and set it away from people. Shower with soap and shampoo, no conditioner; or wipe exposed skin with a damp cloth. Put on clean clothes.</li>
+<li><b>Stay inside at least 24 hours</b> unless officials say otherwise. Radiation gets weaker over time, and the first day matters most.</li>
+<li>Eat food from sealed containers and drink stored or bottled water.</li>
+<li><b>Stay tuned:</b> NOAA radio, AM/FM, county alerts. Officials will say when it's safe and where to get screened.</li>
+<li><b>Don't drive to pick up kids</b> from school or elsewhere. CDC says to stay where you are; going out exposes you and them.</li></ol>
+<h3>Potassium iodide (KI)</h3><ul><li>KI protects only the thyroid, and only from radioactive iodine. It doesn't protect against other radiation.</li><li><b>Take it only when public health or emergency officials tell you to.</b> Used wrong, it can cause harm. Use FDA-approved products only.</li><li>If you keep KI, store it with the label's age-based dosing chart; children's doses differ.</li></ul>
+<h3>Prepare now</h3><ul><li>Pick the best shelter spot: the most interior room or the basement, with the most mass around it.</li><li>The 2-week water and food stock is also the radiation plan.</li><li>Keep plastic sheeting, duct tape, N95s, extra clothes and trash bags in the shelter room.</li><li>Optional: a radiation detector (dosimeter or survey meter) if you want to know levels for yourself.</li></ul>
+<p class="note">Source: CDC "Get Inside, Stay Inside, Stay Tuned" (cdc.gov/radiation-emergencies).</p></div>`; }
+
+function gSmoke(){ return `<div class="card guide"><h2>Wildfire smoke & fire season</h2><ul>
+<li>Check air quality (DEQ OregonAIR app / oraqi.deq.state.or.us) before outdoor work or play.</li>
+<li>Clean-air room: close up the bedroom, run a box fan with a MERV-13 filter taped on, and keep the kids in there when the air is bad.</li>
+<li>N95s for adults working outside; cloth masks don't stop smoke.</li>
+<li>Defensible space: clear 5 ft around the house of anything that burns, mow 30 ft out, limb trees up, clean gutters, move firewood and fuel away from the house.</li>
+<li>Watch for public safety power shutoffs: OTEC may cut power in extreme fire weather. That's an outage plan day.</li>
+<li>Bags by the door at Level 1. Animals move at Level 1–2.</li></ul></div>`; }
+
+function gRadio(){ return `<div class="card guide"><h2>Radio & information</h2>
+<table class="t"><tr><th>What</th><th>Details</th></tr>
+<tr><td>NOAA Weather Radio</td><td>NWS Pendleton. Older listing: Spout Springs WXL-95, 162.400 MHz. Scan all 7 channels to confirm what you receive.</td></tr>
+<tr><td>Union County ARES repeater</td><td>K7UNI, Mt. Emily: 145.150 MHz, −0.6 offset, tone 110.9. Net Thursdays 7:00 PM. Needs a ham license to transmit; anyone can listen.</td></tr>
+<tr><td>GMRS (family)</td><td>Pick a family channel: ____ and backup ____. One license covers the family.</td></tr>
+<tr><td>County alerts</td><td>Everbridge app / unioncountyor.gov/emergency-services</td></tr>
+<tr><td>Statewide alerts</td><td>oralert.gov · text your ZIP to 888777</td></tr>
+<tr><td>Fires / evacuations</td><td>wildfire.oregon.gov</td></tr>
+<tr><td>Roads</td><td>tripcheck.com · 511</td></tr>
+<tr><td>Local ham club</td><td>Grande Ronde Radio Amateur Assn (W7GRA). Breakfast 2nd Saturday, 9 AM, The Smokehouse.</td></tr></table></div>`; }
+
+/* ---------- MORE (sync, photos, print, settings) ---------- */
+function vMore(){
+  const conn = !!(settings.refresh);
+  return `<div class="card"><h2>Sync with Dropbox</h2>
+  <p class="note">Everything works offline on this device. When there's a connection it syncs with <b>${esc(settings.folder)}/preparedness.json</b>, and manuals download so they're available offline.</p>
+  <label>Dropbox app key (same as the library app)</label><input id="appkey" value="${esc(settings.appKey||'')}" onchange="settings.appKey=this.value.trim();saveDevice()">
+  <label>Dropbox folder</label><input value="${esc(settings.folder)}" onchange="settings.folder=this.value.trim()||'/Railey Preparedness';saveDevice()">
+  <div class="row" style="margin-top:10px">${conn ? `<button class="btn" onclick="Sync.run()">Sync now</button><button class="btn alt" onclick="Sync.disconnect()">Disconnect</button>` : `<button class="btn" onclick="Sync.connect()">Connect Dropbox</button>`}</div>
+  <p class="note" id="synclog">${esc(settings.lastSyncMsg||'')}</p></div>
+  <div class="card"><h2>Photos for Claude</h2><p class="note">Take photos of shelves, bins, nameplates or receipts. They go to <b>${esc(settings.folder)}/photos/inbox</b> on the next sync. Then tell Claude to check the inbox, and it will add the items, quantities and manuals here.</p>
+  <label>Note for Claude (optional)</label><input id="photonote" placeholder="e.g. Pantry shelf 3, shop generator">
+  <label class="btn" style="display:inline-block;margin-top:8px;color:#fff">Add photos<input type="file" accept="image/*" multiple hidden onchange="queuePhotos(this.files)"></label>
+  <p class="note" id="outboxn"></p></div>
+  <div class="card"><h2>Barcode</h2><p class="note">Scan a product to see whether you already have it, change the count, or add it.</p><button class="btn" onclick="openScan()">Scan barcode</button></div>
+  <div class="card"><h2>Paper binder</h2><p class="note">Print or save as PDF: inventory, contacts, plans, bug-out lists and equipment. Keep a copy in the kitchen and in each vehicle in case every phone is dead.</p><button class="btn" onclick="printBinder()">Print binder</button></div>
+  <div class="card"><h2>This device</h2><p class="note">App ${APP_VERSION} · ${navigator.onLine ? 'online' : 'offline'} · <span id="persist"></span></p>
+  <div class="row"><button class="btn alt sm" onclick="exportJson()">Download backup (JSON)</button><label class="btn alt sm" style="margin:0;color:var(--pine)">Restore from file<input type="file" accept="application/json" hidden onchange="importJson(this.files[0])"></label></div>
+  <p class="note">On iPhone: Share → Add to Home Screen so it opens like an app and keeps its data.</p></div>`;
+}
+async function queuePhotos(files){
+  const note = ($('#photonote')?.value || '').trim();
+  let i = 0;
+  for (const f of files){ const d = new Date(); const name = `${ymd(d)} ${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}-${++i}${note ? ' ' + note.replace(/[\\/:*?"<>|]/g,'') : ''}.${(f.name.split('.').pop()||'jpg').toLowerCase()}`; await DB.put('outbox', uid(), { name, blob: f }); }
+  toast(`${files.length} photo(s) queued for Claude`); showOutbox(); Sync.run(true);
+}
+async function showOutbox(){ const el = $('#outboxn'); if (!el) return; const k = await DB.keys('outbox'); el.textContent = k.length ? `${k.length} photo(s) waiting to upload` : 'No photos waiting.'; }
+function exportJson(){ const b = new Blob([JSON.stringify(S, null, 2)], { type:'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `preparedness-backup-${ymd()}.json`; a.click(); }
+async function importJson(f){ if (!f) return; try { const data = JSON.parse(await f.text()); S = merge(S, data); await save(); render(); toast('Merged backup'); } catch(e){ toast('Not a valid backup file'); } }
+
+/* ---------- print binder ---------- */
+function printBinder(){
+  const t = (rows, head) => `<table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>`;
+  const sup = live('supplies').sort((a,b)=>a.category.localeCompare(b.category)||a.name.localeCompare(b.name));
+  const groups = {}; live('checks').sort((a,b)=>a.order-b.order).forEach(c => (groups[c.group]=groups[c.group]||[]).push(c));
+  const h = household(), r = S.settings.routes || {};
+  const tmp = document.createElement('div');
+  const guides = [gOutage(), gBugout().split('<h3>Routes')[0] + '</div>', gRadiation(), gCovid(), gSmoke(), gRadio()].map(x => { tmp.innerHTML = x; tmp.querySelectorAll('input,button,.chips').forEach(e=>e.remove()); return tmp.innerHTML; });
+  $('#print').innerHTML = `<h1>Railey Family Preparedness Binder</h1><p>Printed ${ymd()}. Data as of the last sync on this device.</p>
+  <h2>Contacts</h2>${t(live('contacts').map(c=>[c.group,c.role,c.name,c.phone,c.notes]),['Group','Role','Name','Phone','Notes'])}
+  <h2>Routes & meeting places</h2>${t([['Primary',r.primary||''],['Secondary',r.secondary||''],['Destination',r.dest||''],['Backup',r.backup||''],['Meeting place',r.meet||'']],['',''])}
+  <h2>Household needs</h2>${t(h.ppl.map(x=>[x.p.name,x.kcal+' kcal',fmt(x.water)+' gal']),['Person','Food / day','Water / day'])}<p>Household: ${h.kcal.toLocaleString()} kcal/day · ${fmt(h.water)} gal water/day · 14 days = ${Math.ceil(h.water*14)} gal.</p>
+  <h2 class="pb">Supply inventory</h2>${t(sup.map(s=>[s.category,s.name,`${fmt(s.have||0)} / ${fmt(s.need)} ${s.unit}`,s.location,s.expires]),['Category','Item','Have / need','Location','Expires'])}
+  <h2 class="pb">Equipment</h2>${t(live('equipment').map(e=>[e.name,[e.make,e.model].filter(Boolean).join(' '),e.serial,e.fuel,e.specs,e.parts,e.lastService]),['Item','Make/model','Serial','Fuel','Specs','Parts','Last service'])}
+  <h2 class="pb">Checklists & bug-out bags</h2>${Object.entries(groups).map(([g,items])=>`<h3>${esc(g)}</h3><ul>${items.map(c=>`<li>${c.done?'☑':'☐'} ${esc(c.text)}</li>`).join('')}</ul>`).join('')}
+  ${guides.map(g=>`<div class="pb">${g}</div>`).join('')}`;
+  setTimeout(() => window.print(), 100);
+}
+
+/* ---------- barcode scanning ---------- */
+let scanStream = null, zxReader = null;
+function openScan(){
+  sheet(`<h2>Scan barcode</h2><video id="video" playsinline muted></video><p class="note" id="scanmsg">Point the camera at a barcode.</p>
+  <label>Or type the number</label><div class="row"><input id="manualcode" inputmode="numeric" style="flex:1"><button class="btn" onclick="handleCode($('#manualcode').value.trim())">Look up</button></div>
+  <div class="row" style="margin-top:10px"><button class="btn alt" onclick="closeSheet()">Close</button></div>`);
+  startScan();
+}
+async function startScan(){
+  const v = $('#video'); const msg = t => { const m = $('#scanmsg'); if (m) m.textContent = t; };
+  try {
+    if ('BarcodeDetector' in window){
+      scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+      v.srcObject = scanStream; await v.play();
+      const det = new BarcodeDetector({ formats: ['ean_13','ean_8','upc_a','upc_e','code_128','code_39','qr_code'] });
+      const loop = async () => { if (!scanStream) return; try { const c = await det.detect(v); if (c.length) return handleCode(c[0].rawValue); } catch(_){} requestAnimationFrame(loop); };
+      loop();
+    } else {
+      if (!window.ZXing) await new Promise((res, rej) => { const s = document.createElement('script'); s.src = ZXING_URL; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+      zxReader = new ZXing.BrowserMultiFormatReader();
+      await zxReader.decodeFromVideoDevice(null, v, (res) => { if (res) handleCode(res.getText()); });
+    }
+  } catch (e){ msg('Camera not available here. Type the number instead.'); }
+}
+function stopScan(){ if (scanStream){ scanStream.getTracks().forEach(t=>t.stop()); scanStream = null; } if (zxReader){ try{ zxReader.reset(); }catch(_){} zxReader = null; } }
+async function handleCode(code){
+  if (!code) return; stopScan();
+  const s = live('supplies').find(x => x.barcode === code); const e = live('equipment').find(x => x.barcode === code);
+  if (s){ closeSheet(); sheet(`<h2>You have this</h2><div class="card">${supplyRow(s)}</div><div class="row"><button class="btn" onclick="editSupply('${s.id}')">Edit</button><button class="btn alt" onclick="closeSheet();render()">Done</button></div>`); return; }
+  if (e){ closeSheet(); showEquip(e.id); return; }
+  let name = '';
+  if (navigator.onLine){ try { const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(code)}.json?fields=product_name,brands`); if (r.ok){ const j = await r.json(); if (j.product) name = [j.product.brands, j.product.product_name].filter(Boolean).join(' '); } } catch(_){} }
+  closeSheet(); toast(name ? 'Found: ' + name : 'Not in the inventory yet');
+  editSupply(null, { barcode: code, name });
+}
+
+/* ---------- merge (per record, newest edit wins; deletions are kept as tombstones) ---------- */
+function merge(a, b){
+  const out = { settings: {} };
+  for (const c of COLS){ out[c] = {}; const A = (a && a[c]) || {}, B = (b && b[c]) || {};
+    for (const id of new Set([...Object.keys(A), ...Object.keys(B)])){ const x = A[id], y = B[id]; out[c][id] = !x ? y : !y ? x : ((y.updatedAt||0) > (x.updatedAt||0) ? y : x); } }
+  const sa = (a && a.settings) || {}, sb = (b && b.settings) || {};
+  out.settings = (sb.updatedAt||0) > (sa.updatedAt||0) ? { ...sa, ...sb } : { ...sb, ...sa };
+  return out;
+}
+
+/* ---------- Dropbox sync ---------- */
+const Sync = (() => {
+  let running = false;
+  const redirect = () => location.origin + location.pathname;
+  const status = (msg, ok) => { settings.lastSyncMsg = msg; if (ok) settings.lastSync = now(); saveDevice(); const el = $('#synclog'); if (el) el.textContent = msg; renderSync(); };
+  const b64url = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  async function connect(){
+    if (!settings.appKey) return toast('Paste the Dropbox app key first');
+    const verifier = b64url(crypto.getRandomValues(new Uint8Array(48)));
+    const challenge = b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
+    sessionStorage.setItem('prep-pkce', verifier);
+    location.href = `https://www.dropbox.com/oauth2/authorize?client_id=${encodeURIComponent(settings.appKey)}&response_type=code&code_challenge=${challenge}&code_challenge_method=S256&token_access_type=offline&redirect_uri=${encodeURIComponent(redirect())}`;
+  }
+  async function finishAuth(){
+    const p = new URLSearchParams(location.search); const code = p.get('code'); if (!code) return;
+    history.replaceState(null, '', redirect());
+    const verifier = sessionStorage.getItem('prep-pkce'); if (!verifier) return;
+    try {
+      const r = await fetch('https://api.dropboxapi.com/oauth2/token', { method:'POST', body: new URLSearchParams({ code, grant_type:'authorization_code', code_verifier: verifier, client_id: settings.appKey, redirect_uri: redirect() }) });
+      const j = await r.json(); if (!j.access_token) throw new Error(j.error_description || 'login failed');
+      settings.access = j.access_token; settings.refresh = j.refresh_token; settings.expires = now() + (j.expires_in - 60) * 1000; saveDevice();
+      toast('Dropbox connected'); go('more'); run();
+    } catch (e){ status('Dropbox login failed: ' + e.message); }
+  }
+  async function token(){
+    if (settings.access && now() < settings.expires) return settings.access;
+    const r = await fetch('https://api.dropboxapi.com/oauth2/token', { method:'POST', body: new URLSearchParams({ grant_type:'refresh_token', refresh_token: settings.refresh, client_id: settings.appKey }) });
+    const j = await r.json(); if (!j.access_token) throw new Error('Dropbox sign-in expired; reconnect');
+    settings.access = j.access_token; settings.expires = now() + (j.expires_in - 60) * 1000; saveDevice(); return settings.access;
+  }
+  const arg = o => JSON.stringify(o).replace(/[\u007f-\uffff]/g, c => '\\u' + ('000' + c.charCodeAt(0).toString(16)).slice(-4));
+  async function download(path){
+    const r = await fetch('https://content.dropboxapi.com/2/files/download', { method:'POST', headers:{ Authorization:'Bearer ' + await token(), 'Dropbox-API-Arg': arg({ path }) } });
+    if (r.status === 409) return null;
+    if (!r.ok) throw new Error('download ' + r.status);
+    return { rev: JSON.parse(r.headers.get('Dropbox-API-Result') || '{}').rev, blob: await r.blob() };
+  }
+  async function upload(path, body, rev, rename = false){
+    const mode = rev ? { '.tag':'update', update: rev } : { '.tag':'add' };
+    const r = await fetch('https://content.dropboxapi.com/2/files/upload', { method:'POST', headers:{ Authorization:'Bearer ' + await token(), 'Dropbox-API-Arg': arg({ path, mode, autorename:rename, mute:true }), 'Content-Type':'application/octet-stream' }, body });
+    if (r.status === 409) return { conflict: true };
+    if (!r.ok) throw new Error('upload ' + r.status);
+    return r.json();
+  }
+  async function run(quiet){
+    if (running || !settings.refresh) return; if (!navigator.onLine){ if (!quiet) toast('Offline. Will sync when connected.'); return; }
+    running = true; renderSync('syncing');
+    try {
+      const F = settings.folder;
+      // 1. photos waiting for Claude
+      let sent = 0;
+      for (const k of await DB.keys('outbox')){ const o = await DB.get('outbox', k); const res = await upload(`${F}/photos/inbox/${o.name}`, o.blob, null, true); if (!res.conflict){ await DB.del('outbox', k); sent++; } }
+      // 2. manuals added on this device
+      for (const m of live('manuals')) if (!m.dropboxPath){ const b = await DB.get('files', m.id); if (!b) continue; const path = `${F}/manuals/${m.id}-${(m.fileName||m.title).replace(/[\\/:*?"<>|]/g,'')}`; const res = await upload(path, b, null); if (!res.conflict){ m.dropboxPath = path; m.updatedAt = now(); } }
+      await DB.put('kv', 'state', S);
+      // 3. data file, with retry if another device saved at the same moment
+      const path = `${F}/preparedness.json`;
+      for (let attempt = 0; attempt < 4; attempt++){
+        const remote = await download(path);
+        let rdata = null;
+        if (remote){ try { rdata = JSON.parse(await remote.blob.text()); } catch(_){ throw new Error('preparedness.json in Dropbox is not valid JSON; not overwriting it'); } }
+        const merged = merge(S, rdata);
+        const body = JSON.stringify({ app:'Tamarack Preparedness', version:APP_VERSION, savedAt:new Date().toISOString(), ...merged }, null, 2);
+        const same = rdata && JSON.stringify(stripMeta(rdata)) === JSON.stringify(stripMeta(merged));
+        if (!same){ const res = await upload(path, new Blob([body], { type:'application/json' }), remote && remote.rev); if (res.conflict) continue; }
+        S = merged; await DB.put('kv', 'state', S); break;
+      }
+      // 4. download manuals not yet on this device
+      let got = 0;
+      for (const m of live('manuals')) if (m.dropboxPath && !(await DB.get('files', m.id))){ const d = await download(m.dropboxPath); if (d){ await DB.put('files', m.id, d.blob); got++; } }
+      status(`Synced ${new Date().toLocaleString()}${sent ? ` · ${sent} photo(s) sent` : ''}${got ? ` · ${got} manual(s) downloaded` : ''}`, true);
+      if (!$('#sheet')) render();
+    } catch (e){ status('Sync failed: ' + e.message + '. Your data is safe on this device.'); }
+    running = false; renderSync();
+  }
+  const stripMeta = o => { const x = {}; for (const c of COLS) x[c] = o[c] || {}; x.settings = o.settings || {}; return x; };
+  function disconnect(){ delete settings.access; delete settings.refresh; delete settings.expires; saveDevice(); render(); }
+  return { connect, finishAuth, run, disconnect, get running(){ return running; } };
+})();
+function renderSync(state){
+  const el = $('#syncState'); if (!el) return;
+  const on = navigator.onLine, conn = !!settings.refresh;
+  const color = state === 'syncing' ? 'var(--gold)' : !on ? '#d9824f' : conn ? '#7fc28a' : '#bbb';
+  const txt = state === 'syncing' ? 'Syncing…' : !on ? 'Offline · saved on device' : conn ? (settings.lastSync ? 'Synced ' + new Date(settings.lastSync).toLocaleTimeString([], { hour:'numeric', minute:'2-digit' }) : 'Connected') : 'Not syncing';
+  el.innerHTML = `<span class="dot" style="background:${color}"></span>${txt}`;
+}
+
+/* ---------- start ---------- */
+(async function start(){
+  await load();
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().then(p => { const el = $('#persist'); if (el) el.textContent = p ? 'storage protected' : 'storage may be cleared if the phone runs low'; settings.persisted = p; });
+  renderNav(); render();
+  await Sync.finishAuth();
+  window.addEventListener('online', () => { renderSync(); Sync.run(true); });
+  window.addEventListener('offline', () => renderSync());
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') Sync.run(true); });
+  if (tab === 'more') showOutbox();
+  Sync.run(true);
+})();
+// keep the outbox count and manual states fresh when those views render
+const _render = render; render = function(){ _render(); if (tab === 'more') { showOutbox(); const el = $('#persist'); if (el) el.textContent = settings.persisted ? 'storage protected' : 'storage may be cleared if the phone runs low'; } if (tab === 'equipment') markManualStates(); };
+</script>
+</body>
+</html>

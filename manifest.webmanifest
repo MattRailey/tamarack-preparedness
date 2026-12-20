@@ -1,0 +1,13 @@
+{
+  "name": "Tamarack Preparedness",
+  "short_name": "Prepared",
+  "start_url": "./tamarack-preparedness",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f1ea",
+  "theme_color": "#1f3a2e",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
