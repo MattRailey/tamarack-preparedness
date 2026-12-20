@@ -1,6 +1,6 @@
 // Tamarack Preparedness service worker: keeps the whole app available offline.
 // Bump VERSION whenever any app file changes so devices pick up the new copy.
-const VERSION = 'prep-v2';
+const VERSION = 'prep-v4';
 const ZXING = 'https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';
 const SHELL = [
   './',

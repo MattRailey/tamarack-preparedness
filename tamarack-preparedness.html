@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1f3a2e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -17,6 +17,7 @@
   --r:14px;
 }
 *{box-sizing:border-box}
+button,a,label,.chip,.qty,input,select{touch-action:manipulation}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 header{position:sticky;top:0;z-index:5;background:var(--pine);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;display:flex;align-items:center;gap:10px}
 header h1{font-size:17px;margin:0;flex:1;letter-spacing:.2px}
@@ -44,7 +45,7 @@ nav button.on{color:var(--pine);font-weight:600}
 .btn:disabled{opacity:.5}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .spacer{flex:1}
-input,select,textarea{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;width:100%;color:var(--ink)}
+input,select,textarea{font:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;width:100%;color:var(--ink)}
 textarea{min-height:70px}
 label{font-size:12px;color:var(--mut);display:block;margin:8px 0 3px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -59,7 +60,7 @@ label{font-size:12px;color:var(--mut);display:block;margin:8px 0 3px}
 .item .m{font-size:12px;color:var(--mut)}
 .qty{display:flex;align-items:center;gap:4px}
 .qty button{width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:#fff;font-size:18px;line-height:1}
-.qty b{min-width:44px;text-align:center}
+.qty input{width:62px;text-align:center;padding:6px 4px;font-weight:700}
 .tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:9px;background:#efe9db;color:#5a5240;margin-right:4px}
 .tag.ok{background:#e2efe3;color:var(--ok)} .tag.warn{background:#f6ecd2;color:#8a6210} .tag.bad{background:#f5dfda;color:var(--bad)}
 .check{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line)}
@@ -113,9 +114,9 @@ summary{font-weight:600;cursor:pointer}
    Photos for Claude: /Railey Preparedness/photos/inbox/
    ===================================================================== */
 
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.2.0';
 const ZXING_URL = 'https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';
-const COLS = ['supplies','equipment','manuals','contacts','checks','people'];
+const COLS = ['supplies','equipment','manuals','contacts','checks','people','reading'];
 
 /* ---------- small helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -153,7 +154,7 @@ const DB = (() => {
 /* ---------- seed data (stable ids so every device seeds the same records) ---------- */
 const SEED_SUPPLIES = [
  // [category, name, need, unit, extra]
- ['Water','Stored drinking water',70,'gal',{perDay:'people',notes:'1 gal per person per day × 14 days'}],
+ ['Water','Stored drinking water (backup)',30,'gal',{id:'seed-s-stored-drinking-water',rev:3,perDay:'people',notes:'Backup only: the well + Briggs generator is the main supply. This covers a dead pump, a failed generator or a contaminated well.'}],
  ['Water','Water jugs / drums (food grade)',12,'each',{}],
  ['Water','Gravity water filter',1,'each',{notes:'Plus spare elements'}],
  ['Water','Unscented bleach / purification tablets',1,'each',{rotateMonths:12}],
@@ -170,14 +171,14 @@ const SEED_SUPPLIES = [
  ['Cooking','Camp stove or propane grill',1,'each',{notes:'Outdoors / ventilated only'}],
  ['Cooking','Propane, 20 lb tanks (cooking)',2,'tanks',{}],
  ['Heat','Off-grid heat source (wood stove / vented heater)',1,'each',{}],
- ['Heat','Firewood (dry, covered)',1,'cord',{notes:'Enough for 2+ weeks of winter'}],
+ ['Heat','Firewood (dry, covered)',1,'cord',{have:1,rev:3,notes:'Plenty on the property. Keep a covered winter supply close to the house.'}],
  ['Heat','Sleeping bags rated 0–20°F',5,'each',{}],
  ['Heat','Battery CO alarms',3,'each',{notes:'Every level + near bedrooms'}],
  ['Fuel','Gasoline (stabilized)',40,'gal',{perDayFuel:6,rotateMonths:6,notes:'Generator ~0.5–0.75 gal/hr; set your real burn rate'}],
  ['Fuel','Diesel',20,'gal',{rotateMonths:12}],
  ['Fuel','Propane, 100 lb / large tank (heat & generator)',0,'gal',{notes:'Set to your tank size'}],
  ['Fuel','Fuel stabilizer',2,'bottles',{rotateMonths:24}],
- ['Power','Generators (Briggs 7500 wired in + Honda EU2000i pair)',3,'each',{id:'seed-s-generator',have:3,rev:2,notes:'See Equipment for specs and manuals'}],
+ ['Power','Generators (Briggs 7500 wired in + Honda EU2000i pair)',3,'each',{id:'seed-s-generator',have:3,rev:2,amazon:'',notes:'See Equipment for specs and manuals'}],
  ['Power','12-gauge outdoor extension cords',4,'each',{}],
  ['Power','Battery power station + solar panel',1,'each',{}],
  ['Power','Vehicle inverter / 12V chargers',2,'each',{}],
@@ -186,7 +187,6 @@ const SEED_SUPPLIES = [
  ['Light','AA batteries',48,'each',{rotateMonths:60}],
  ['Light','AAA batteries',48,'each',{rotateMonths:60}],
  ['Comms','NOAA weather radio (crank/battery)',1,'each',{}],
- ['Comms','GMRS handheld radios',4,'each',{}],
  ['Comms','Power banks',5,'each',{}],
  ['Medical','First-aid kit (house, with trauma basics)',1,'each',{}],
  ['Medical','First-aid kits (vehicles)',2,'each',{}],
@@ -209,6 +209,45 @@ const SEED_SUPPLIES = [
  ['Docs','Waterproof document pouch + encrypted USB',1,'each',{}],
  ['Kids','Kids activity bin (games, books, crafts)',1,'each',{}],
  ['Garden','Garden seeds + canning lids',1,'set',{notes:'COVID lesson: lids and seeds sold out in 2020'}],
+ ["Engine spares","Carburetor: Honda EU2000i",1,"each",{"rev": 3, "amazon": "Honda EU2000i carburetor replacement"}],
+ ["Engine spares","Carburetor: Honda EU2000i Companion",1,"each",{"rev": 3, "amazon": "Honda EU2000i Companion carburetor replacement", "identify": "Confirm serial prefix (EAAJ\u2026) so the carb matches"}],
+ ["Engine spares","Carb rebuild kit: Briggs & Stratton 7500 generator",1,"kit",{"rev": 3, "amazon": "Briggs Stratton generator carburetor rebuild kit", "identify": "Need the engine model-type-code from the engine (not the generator label)"}],
+ ["Engine spares","Carb rebuild kit: Chainsaw 1",1,"kit",{"rev": 3, "amazon": "chainsaw carburetor rebuild kit", "identify": "Need make + model of chainsaw 1"}],
+ ["Engine spares","Carb rebuild kit: Chainsaw 2",1,"kit",{"rev": 3, "amazon": "chainsaw carburetor rebuild kit", "identify": "Need make + model of chainsaw 2"}],
+ ["Engine spares","Carb rebuild kit: Polaris ATP 500 H.O. (2004)",1,"kit",{"rev": 3, "amazon": "2004 Polaris ATP 500 carburetor rebuild kit", "identify": "Confirm carb make/size on the carb body"}],
+ ["Engine spares","Carb rebuild kits: Snowmobile 1",1,"set",{"rev": 3, "amazon": "snowmobile carburetor rebuild kit", "identify": "Need year, make, model and VIN of snowmobile 1 (most have 2\u20133 carbs)"}],
+ ["Engine spares","Carb rebuild kits: Snowmobile 2",1,"set",{"rev": 3, "amazon": "snowmobile carburetor rebuild kit", "identify": "Need year, make, model and VIN of snowmobile 2"}],
+ ["Engine spares","Spark plugs NGK CR5HSB (Hondas)",4,"each",{"rev": 3, "amazon": "NGK CR5HSB spark plug"}],
+ ["Engine spares","Spark plugs: Briggs 7500",2,"each",{"rev": 3, "amazon": "Briggs Stratton generator spark plug", "identify": "Plug part # from the manual once the model is known"}],
+ ["Engine spares","Spark plugs: chainsaws (2 per saw)",4,"each",{"rev": 3, "amazon": "chainsaw spark plug", "identify": "Plug type for each saw"}],
+ ["Engine spares","Spark plugs: ATV + snowmobiles",6,"each",{"rev": 3, "amazon": "snowmobile spark plug", "identify": "Plug types once models are known"}],
+ ["Engine spares","Air filters: all generators",3,"each",{"rev": 3, "amazon": "Honda EU2000i air filter"}],
+ ["Engine spares","Air filters: chainsaws + ATV",4,"each",{"rev": 3, "amazon": "chainsaw air filter"}],
+ ["Engine spares","Chainsaw fuel line, fuel filter, primer bulb kits",2,"kits",{"rev": 3, "amazon": "chainsaw fuel line primer bulb fuel filter kit", "identify": "Saw models"}],
+ ["Engine spares","Recoil starter rope (#4 / #5)",1,"roll",{"rev": 3, "amazon": "recoil starter rope #5"}],
+ ["Engine spares","Carb & choke cleaner",3,"cans",{"rev": 3, "amazon": "carb choke cleaner spray"}],
+ ["Engine spares","Small-engine tools: carb jet cleaning wires, spark plug socket, feeler gauge",1,"set",{"rev": 3, "amazon": "carburetor jet cleaning tool kit"}],
+ ["Engine spares","Engine oil SAE 10W-30",6,"qt",{"rev": 3, "amazon": "10W-30 small engine oil quart"}],
+ ["Engine spares","2-stroke oil (saws; snowmobile injection oil)",4,"qt",{"rev": 3, "amazon": "2 stroke oil", "identify": "Mix ratio for each saw; snowmobile oil spec"}],
+ ["Engine spares","Bar & chain oil",2,"gal",{"rev": 3, "amazon": "bar and chain oil gallon"}],
+ ["Engine spares","Spare chainsaw chains (2 per saw)",4,"each",{"rev": 3, "amazon": "chainsaw chain", "identify": "Bar length, pitch, gauge and drive-link count for each saw"}],
+ ["Engine spares","Chain sharpening file kit",1,"kit",{"rev": 3, "amazon": "chainsaw sharpening file guide kit", "identify": "File size matches chain pitch"}],
+ ["Engine spares","Honda parallel cable (EU2000i)",1,"each",{"rev": 3, "amazon": "Honda EU2000i parallel kit cable"}],
+ ["Engine spares","Siphon / transfer pump",1,"each",{"rev": 3, "amazon": "fuel transfer siphon pump"}],
+ ["Engine spares","Ethanol-free gas for storage (or stabilizer)",10,"gal",{"rev": 3, "amazon": ""}],
+ ["Wood","Chainsaw chaps, helmet with face screen, ear protection",2,"sets",{"rev": 3, "amazon": "chainsaw chaps helmet"}],
+ ["Wood","Splitting maul, wedges, sledge",1,"set",{"rev": 3, "amazon": "splitting maul wedge set"}],
+ ["Wood","Peavey / cant hook",1,"each",{"rev": 3, "amazon": "peavey log tool"}],
+ ["Water","Well pressure switch (spare) + tank pressure gauge",1,"set",{"rev": 3, "amazon": "well pump pressure switch 40/60", "identify": "Switch setting (30/50 or 40/60) and the well pump voltage"}],
+ ["Power","Spare generator-to-house cord (matches the inlet)",1,"each",{"rev": 3, "amazon": "generator power cord L14-30", "identify": "Inlet type on the house (L14-30, L14-50 or CS6365)"}],
+ ["Power","Heavy-duty extension cords 12-gauge, 50 ft",3,"each",{"rev": 3, "amazon": "12 gauge outdoor extension cord 50 ft"}],
+ ["Tools","Tire plug kit + 12V inflator",2,"kits",{"rev": 3, "amazon": "tire plug kit 12v air compressor"}],
+ ["Tools","Lithium jump starter pack",1,"each",{"rev": 3, "amazon": "lithium jump starter"}],
+ ["Tools","Grease gun + cartridges (TLB)",1,"set",{"rev": 3, "amazon": "grease gun cartridges"}],
+ ["Winter","Ice cleats for each person",5,"pairs",{"rev": 3, "amazon": "ice cleats traction"}],
+ ["Winter","Roof rake / snow shovels",2,"each",{"rev": 3, "amazon": "snow shovel"}],
+ ["Comms","GMRS handheld radios (family)",4,"each",{"id":"seed-s-gmrs-handheld-radios","rev": 3, "amazon": "GMRS handheld radio"}],
+ ["Medical","Trauma kit: tourniquets (CAT) + hemostatic gauze",2,"kits",{"rev": 3, "amazon": "CAT tourniquet hemostatic gauze kit"}],
 ];
 const SEED_CONTACTS = [
  ['Emergency','911','911','Fire, medical, law enforcement'],
@@ -225,6 +264,7 @@ const SEED_CONTACTS = [
  ['Suppliers','Firewood','',''],
 ];
 const SEED_CHECKS = {
+ 'Model numbers to find': ["Chainsaw 1: make, model (label near the handle or on the housing)", "Chainsaw 2: make, model", "Snowmobile 1: year, make, model, VIN", "Snowmobile 2: year, make, model, VIN", "Briggs & Stratton 7500: generator model # + engine model-type-code", "Honda EU2000i and Companion: serial numbers", "Polaris ATP 500: carb make/size (stamped on the carb)", "Well pump: HP, voltage (120/240), pressure switch setting", "Generator inlet on the house: plug type (L14-30 / L14-50 / CS6365) and interlock or transfer switch", "Furnace / heat: make, model, and whether it needs power to run", "Propane tank size (if any)", "Tundra / Sienna: tire sizes, already in the garage app"],
  'Do this week': ['Both phones signed up for Union County Everbridge alerts','Wireless Emergency Alerts turned on in both phones','OTEC outage text number saved (541-406-6980)','Answer: well pump type/voltage, heat source, generator size, fuel on hand','Out-of-area contact and meeting places chosen; kids\' cards made','Battery CO alarm on every level'],
  'This month': ['70 gal water stored','Two weeks of food on the shelf','Headlamps, lanterns, batteries, NOAA radio, GMRS radios','First-aid kit topped up; early prescription refills','Bug-out bags packed (see Bug-out bags)'],
  'Next 3 months': ['Generator sized for well pump + furnace (have: Briggs 7500 wired in; confirm it starts the well pump)','Confirm the house connection has an interlock or transfer switch, and label it','Off-grid heat + 2 weeks of fuel','Fuel storage and rotation schedule','Neighbor contact list','First aid / CPR class for both adults'],
@@ -233,7 +273,7 @@ const SEED_CHECKS = {
 const BAG_ADULT = ['3 days water (3 L in bag + filter bottle)','3 days food (2,000–2,500 kcal/day, no-cook)','Warm layer, hat, gloves, rain shell, wool socks','Sturdy shoes/boots','Headlamp + spare batteries','Power bank + cable','N95 masks (3) + work gloves','Meds for 7 days + glasses','Copy of ID + card with contacts and meeting places','Knife / multitool','Fire starter + lighter','Emergency bivy or mylar blanket','Small first-aid kit + tourniquet','Cash ($100 small bills)','Whistle','Map of Union County with routes marked'];
 const BAG_KID = ['Water bottle + 2 days snacks they like','Warm layer, hat, gloves, change of clothes','Headlamp','Card with parents\' numbers, out-of-area contact, meeting places','Comfort item + small game or book','Whistle','N95 or kid-size masks','Own meds (adult carries)'];
 const BAG_TRUCK = ['Full tank rule: never below half','Winter kit: blankets/sleeping bags, traction aids, tow strap, shovel','Jumper pack or cables','5 gal water + family snacks','Paper road map (Union, Baker, Umatilla, Wallowa)','GMRS radio + 12V charger','Fire extinguisher','First-aid kit','Chainsaw or bow saw for downed trees','Document pouch (grab from house)','Tire chains','Spare fuel can (empty unless evacuating)'];
-const SEED_EQUIPMENT = [
+const SEED_EQUIPMENT = [{"id": "seed-e-chainsaw-1", "name": "Chainsaw 1", "category": "Tools", "make": "", "model": "Enter make/model", "fuel": "Gas/oil mix", "specs": "Record: bar length, chain pitch / gauge / drive links, mix ratio, spark plug", "parts": "Carb kit, chains, files, air filter, fuel line, primer bulb", "serial": "", "location": "", "serviceEveryMonths": 12, "lastService": "", "url": "", "notes": "Send Claude a photo of the model/serial label and it will fill this in and find the manual and parts.", "barcode": "", "log": [], "updatedAt": 3},{"id": "seed-e-chainsaw-2", "name": "Chainsaw 2", "category": "Tools", "make": "", "model": "Enter make/model", "fuel": "Gas/oil mix", "specs": "Record: bar length, chain pitch / gauge / drive links, mix ratio, spark plug", "parts": "Carb kit, chains, files, air filter, fuel line, primer bulb", "serial": "", "location": "", "serviceEveryMonths": 12, "lastService": "", "url": "", "notes": "Send Claude a photo of the model/serial label and it will fill this in and find the manual and parts.", "barcode": "", "log": [], "updatedAt": 3},{"id": "seed-e-snowmobile-1", "name": "Snowmobile 1", "category": "Vehicle", "make": "", "model": "Enter year/make/model", "fuel": "Gasoline (+ injection oil if 2-stroke)", "specs": "Record: VIN, engine, number of carbs, plugs, belt part #", "parts": "Carb kits, plugs, spare drive belt", "serial": "", "location": "", "serviceEveryMonths": 12, "lastService": "", "url": "", "notes": "Send Claude a photo of the model/serial label and it will fill this in and find the manual and parts.", "barcode": "", "log": [], "updatedAt": 3},{"id": "seed-e-snowmobile-2", "name": "Snowmobile 2", "category": "Vehicle", "make": "", "model": "Enter year/make/model", "fuel": "Gasoline (+ injection oil if 2-stroke)", "specs": "Record: VIN, engine, number of carbs, plugs, belt part #", "parts": "Carb kits, plugs, spare drive belt", "serial": "", "location": "", "serviceEveryMonths": 12, "lastService": "", "url": "", "notes": "Send Claude a photo of the model/serial label and it will fill this in and find the manual and parts.", "barcode": "", "log": [], "updatedAt": 3},
 {
 "id": "seed-e-honda-eu2000i",
 "name": "Honda EU2000i inverter generator",
@@ -425,14 +465,17 @@ const SEED_EQUIPMENT = [
 "updatedAt": 2
 }
 ];
+const SEED_READING = [["Planning", "Are You Ready? An In-Depth Guide to Citizen Preparedness", "FEMA", "2020", "Official guidance", "https://www.ready.gov/sites/default/files/2021-03/are-you-ready-guide.pdf", "FEMA's most complete household guide, hazard by hazard."], ["Planning", "Be 2 Weeks Ready tool kit (8 units)", "Oregon Dept. of Emergency Management", "2024", "Official guidance", "https://www.oregon.gov/OEM/hazardsprep/Pages/2-Weeks-Ready.aspx", "Oregon's own 2-week standard: plan, food, water, sanitation, shelter, first aid."], ["Grid down", "Enhancing the Resilience of the Nation's Electricity System", "National Academies of Sciences, Engineering, and Medicine", "2017", "Peer-reviewed consensus report", "https://nap.nationalacademies.org/read/24836", "Independent, peer-reviewed study of multi-state outages lasting 3+ days. Why they happen and what fails."], ["Grid down", "Surviving a Catastrophic Power Outage", "CISA / National Infrastructure Advisory Council", "2018", "Federal advisory report", "https://cisa.gov/sites/default/files/publications/NIAC%20Catastrophic%20Power%20Outage%20Study_FINAL.pdf", "What weeks-to-months outages would do to water, fuel, communications and supply chains."], ["Grid down", "Should I Bug Out or Survive in Place? Parts 1 & 2", "Jonathan Hollerman (SurvivalBlog)", "2019", "Practitioner opinion, not peer-reviewed", "https://survivalblog.com/should-i-bug-out-or-survive-in-place-part-2-by-jonathan-hollerman/", "The bug-in vs. bug-out reasoning behind the First 72 hours card."], ["Water", "Emergency Disinfection of Drinking Water", "U.S. EPA", "2017", "Official guidance", "https://www.epa.gov/ground-water-and-drinking-water/emergency-disinfection-drinking-water", "Boiling and bleach doses by volume."], ["Water", "Technical Notes on Drinking-Water, Sanitation and Hygiene in Emergencies (15 notes)", "WHO / WEDC, Loughborough University", "2013", "Evidence-based technical guidance", "https://wedc-knowledge.lboro.ac.uk/resources/who_notes/WHO_TNE_ALL.pdf", "Cleaning wells, how much water people need, point-of-use treatment, latrines."], ["Food", "Keep Your Food Safe During Emergencies", "USDA Food Safety and Inspection Service", "current", "Official guidance", "https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/emergencies/keep-your-food-safe-during-emergencies", "Fridge and freezer timelines; what to keep and what to toss."], ["Food", "An Approach to Longer-Term Food Storage", "BYU Nutrition, Dietetics & Food Science", "2024", "University research-based guidance", "https://ndfs.byu.edu/https:/brightspotcdn.byu.edu/66/a8/0a18984741f6a699f6034adbbb30/an-approach-to-longer-term-food-storage-6june2024.pdf", "Amounts per person per year and shelf-life research behind #10-can storage (wheat, rice, oats, beans)."], ["Medical", "Where There Is No Doctor", "Hesperian Health Guides (Werner et al.)", "2025", "Standard reference (independently evaluated)", "https://store.hesperian.org/HB/prod/B010R.html", "The classic medical handbook for when care is far away. Free PDF chapters from Hesperian."], ["Medical", "What to do \"Where There Is No Doctor\": a systematic evaluation", "Babu & Eisenberg, University of Washington (JAMA 2010)", "2010", "Peer-reviewed evaluation", "https://faculty.washington.edu/dtae/manuscripts/wtind%20complete%20PDF%20March%209%202010.pdf", "A systematic check of the handbook's medical accuracy."], ["Medical", "Stop the Bleed: Bleeding Control for the Injured", "American College of Surgeons", "2017", "Consensus guidance (Hartford Consensus)", "https://police.ucsd.edu/_files/Stop-the-Bleed.pdf", "Pressure, packing, tourniquets. The #1 skill when 911 is slow or down."], ["Medical", "Accidental Hypothermia: Wilderness Medical Society guidelines (AFP summary)", "American Family Physician / WMS", "2020", "Peer-reviewed clinical guideline", "https://www.aafp.org/pubs/afp/issues/2020/1101/p571.pdf", "Recognizing and treating hypothermia without a hospital. Matters in a winter outage."], ["Medical", "Frostbite: WMS recommendations for prevention and treatment (AFP summary)", "American Family Physician / WMS", "2020", "Peer-reviewed clinical guideline", "https://aafp.org/pubs/afp/issues/2020/0401/p440.pdf", "When to rewarm and when not to (refreezing risk)."], ["Medical", "WMS Frostbite Clinical Practice Guidelines: 2024 Update", "Wilderness & Environmental Medicine", "2024", "Peer-reviewed clinical guideline", "https://journals.sagepub.com/doi/10.1177/10806032231222359", "Full current guideline (may need a login for the full text)."], ["Radiation", "Preparing for a Radiation Emergency (Get inside, stay inside, stay tuned)", "CDC", "current", "Official guidance", "https://www.cdc.gov/radiation-emergencies/safety/index.html", "Sheltering, decontamination, food and water."], ["Radiation", "Potassium Iodide (KI)", "CDC", "current", "Official guidance", "https://www.cdc.gov/radiation-emergencies/treatment/potassium-iodide.html", "What KI does and doesn't do; only on official instruction."], ["Radiation", "Planning Guidance for Response to a Nuclear Detonation, 3rd ed.", "FEMA and federal partners", "2022", "Interagency research-based guidance", "https://www.fema.gov/sites/default/files/documents/fema_nuc-detonation-planning-guide.pdf", "Why sheltering in place for the first 24+ hours saves the most lives; fallout timing."], ["Radiation", "Nuclear Detonation Response Guidance: Planning for the First 72 Hours", "FEMA", "2023", "Official guidance", "https://remm.hhs.gov/fema_oet-72-hour-nuclear-detonation-response-guidance.pdf", "Companion to the planning guidance, focused on the first three days."], ["Radiation", "Nuclear War Survival Skills (ORNL-5037)", "Cresson Kearny, Oak Ridge National Laboratory", "1979", "Government lab research report (dated)", "https://apps.dtic.mil/sti/pdfs/ADA328301.pdf", "Field-tested expedient shelters, ventilation and water. Old, but still widely cited."], ["Power & CO", "Power Outages and Generator Safety", "Ready.gov (FEMA)", "current", "Official guidance", "https://www.ready.gov/power-outages", "Carbon monoxide, safe generator placement, food and medicine."], ["Fire", "Evacuation levels and live fire maps", "Oregon (wildfire.oregon.gov)", "current", "Official guidance", "https://wildfire.oregon.gov/evacuations", "Be Ready / Be Set / Go Now, plus the evacuation checklist."]];
 const SEED_PEOPLE = [['Matt','adult','M'],['Sarah','adult','F'],['Kid 1','child',''],['Kid 2','child',''],['Kid 3','child','']];
 
 function seedState(){
   const t = 1; // very old timestamp: any real edit always wins over a seed
-  const s = { supplies:{}, equipment:{}, manuals:{}, contacts:{}, checks:{}, people:{}, settings:{household:5} };
+  const s = { supplies:{}, equipment:{}, manuals:{}, contacts:{}, checks:{}, people:{}, reading:{}, settings:{household:5} };
+  SEED_READING.forEach(([area,title,source,year,type,url,why],i) => { const id='seed-r-'+slug(title).slice(0,60); s.reading[id]={id,area,title,source,year,type,url,why,status:'review',notes:'',order:i,updatedAt:2}; });
   for (const [cat,name,need,unit,x] of SEED_SUPPLIES){
+    if (!('amazon' in x) && !/Cash|Stored drinking|Firewood|Prescription|Generators \(/.test(name)) x.amazon = name.replace(/\(.*?\)/g,'').trim();
     const id = x.id || ('seed-s-' + slug(name));
-    s.supplies[id] = { id, category:cat, name, have:x.have||0, need, unit, location:'', expires:'', rotateMonths:x.rotateMonths||'', lastRotated:'', kcal:x.kcal||'', perDayFuel:x.perDayFuel||'', perDay:x.perDay||'', notes:x.notes||'', barcode:'', updatedAt:x.rev||t };
+    s.supplies[id] = { id, category:cat, name, have:x.have||0, need, unit, location:'', expires:'', rotateMonths:x.rotateMonths||'', lastRotated:'', kcal:x.kcal||'', perDayFuel:x.perDayFuel||'', perDay:x.perDay||'', notes:x.notes||'', barcode:'', amazon:x.amazon||'', identify:x.identify||'', updatedAt:x.rev||t };
   }
   SEED_CONTACTS.forEach(([group,role,phone,notes]) => { const id='seed-c-'+slug(role); s.contacts[id]={id,group,role,name:'',phone,notes,updatedAt:t}; });
   let n = 0;
@@ -457,6 +500,15 @@ async function load(){
   S.settings = Object.assign({household:5}, S.settings || {});
   settings = JSON.parse(localStorage.getItem('prep-device') || '{}');
   settings.folder = settings.folder || '/Railey Preparedness';
+  try {
+    const q = new URLSearchParams(location.search);
+    if (q.get('appkey')){ settings.appKey = q.get('appkey').trim(); history.replaceState(null, '', location.pathname); }
+    const libKey = (localStorage.getItem('tamarack_library_dropbox_appkey') || '').trim();
+    if (!settings.appKey && libKey) settings.appKey = libKey;
+    const libTok = JSON.parse(localStorage.getItem('tamarack_library_dropbox_tokens') || 'null');
+    if (!settings.refresh && libTok && libTok.refresh_token && settings.appKey && settings.appKey === libKey){ settings.refresh = libTok.refresh_token; settings.fromLibrary = true; }
+    saveDevice();
+  } catch(_){}
 }
 let saveTimer;
 async function save(scheduleSync = true){
@@ -571,8 +623,9 @@ function supplyRow(s){
   const exp = s.expires ? `<span class="tag ${daysUntil(s.expires)<0?'bad':daysUntil(s.expires)<=60?'warn':''}">exp ${esc(s.expires)}</span>` : '';
   return `<div class="item"><div class="main" onclick="editSupply('${s.id}')"><div class="t">${esc(s.name)}</div>
     <div class="m">${st}${exp}${esc(s.category)}${s.location ? ' · ' + esc(s.location) : ''} · need ${fmt(need)} ${esc(s.unit)}</div></div>
-    <div class="qty"><button onclick="bump('${s.id}',-1)">−</button><b>${fmt(have)}</b><button onclick="bump('${s.id}',1)">+</button></div></div>`;
+    <div class="qty"><button onclick="bump('${s.id}',-1)">−</button><input type="number" inputmode="decimal" value="${have}" onchange="setHave('${s.id}',this.value)" onclick="this.select()"><button onclick="bump('${s.id}',1)">+</button></div></div>`;
 }
+function setHave(id, v){ const s = S.supplies[id]; const n = Number(v); if (isNaN(n) || n < 0) return render(); s.have = n; upsert('supplies', s); render(); }
 function bump(id, d){ const s = S.supplies[id]; s.have = Math.max(0, (Number(s.have)||0) + d); upsert('supplies', s); render(); }
 function editSupply(id, preset = {}){
   const s = id ? { ...S.supplies[id] } : { id: uid(), category: 'Food', name:'', have:0, need:0, unit:'each', location:'', expires:'', rotateMonths:'', lastRotated:'', kcal:'', perDayFuel:'', notes:'', barcode:'', ...preset };
@@ -586,13 +639,14 @@ function editSupply(id, preset = {}){
   <div class="two"><div><label>Expires</label><input id="f-expires" type="date" value="${esc(s.expires)}"></div><div><label>Rotate every (months)</label><input id="f-rotateMonths" type="number" value="${esc(s.rotateMonths)}"></div></div>
   <div class="two"><div><label>Last rotated / bought</label><input id="f-lastRotated" type="date" value="${esc(s.lastRotated)}"></div><div><label>Calories per unit (food)</label><input id="f-kcal" type="number" value="${esc(s.kcal)}"></div></div>
   <div class="two"><div><label>Use per day in an outage (fuel)</label><input id="f-perDayFuel" type="number" inputmode="decimal" value="${esc(s.perDayFuel)}"></div><div><label>Barcode</label><input id="f-barcode" value="${esc(s.barcode)}"></div></div>
+  <div class="two"><div><label>Amazon search words</label><input id="f-amazon" value="${esc(s.amazon||'')}"></div><div><label>Needs ID first (what to find)</label><input id="f-identify" value="${esc(s.identify||'')}"></div></div>
   <label>Notes</label><textarea id="f-notes">${esc(s.notes)}</textarea>
   <div class="row" style="margin-top:12px"><button class="btn" onclick="saveSupply('${s.id}')">Save</button><button class="btn alt" onclick="closeSheet()">Cancel</button><span class="spacer"></span>
   ${id ? `<button class="btn alt sm" onclick="markRotated('${s.id}')">Rotated today</button><button class="btn red sm" onclick="if(confirm('Delete this supply?')){remove('supplies','${s.id}');closeSheet();render()}">Delete</button>` : ''}</div>`);
   window._editing = s;
 }
 function readForm(rec, fields){ for (const f of fields){ const el = $('#f-' + f); if (!el) continue; rec[f] = el.type === 'number' ? (el.value === '' ? '' : Number(el.value)) : el.value.trim(); } return rec; }
-function saveSupply(){ const s = readForm(window._editing, ['name','category','unit','have','need','location','expires','rotateMonths','lastRotated','kcal','perDayFuel','barcode','notes']); if (!s.name) return toast('Give it a name'); upsert('supplies', s); closeSheet(); render(); toast('Saved'); }
+function saveSupply(){ const s = readForm(window._editing, ['name','category','unit','have','need','location','expires','rotateMonths','lastRotated','kcal','perDayFuel','barcode','amazon','identify','notes']); if (!s.name) return toast('Give it a name'); upsert('supplies', s); closeSheet(); render(); toast('Saved'); }
 function markRotated(id){ const s = S.supplies[id]; s.lastRotated = ymd(); upsert('supplies', s); closeSheet(); render(); toast('Marked rotated today'); }
 
 /* ---------- EQUIPMENT + MANUALS ---------- */
@@ -662,10 +716,10 @@ async function openManual(id){
 }
 
 /* ---------- PLAN (guides, contacts, checklists, calculator) ---------- */
-const PLAN_TABS = [['outage','Outage'],['bugout','Bug-out bags'],['calc','Food & water'],['contacts','Contacts'],['todo','Checklists'],['covid','COVID lessons'],['radiation','Radiation'],['smoke','Smoke & fire'],['radio','Radio & info']];
+const PLAN_TABS = [['first72','First 72 h'],['outage','Outage'],['bugout','Bug-out bags'],['calc','Food & water'],['contacts','Contacts'],['todo','Checklists'],['covid','COVID lessons'],['radiation','Radiation'],['smoke','Smoke & fire'],['radio','Radio & info'],['shop','Shopping list'],['ident','To identify'],['reading','Reading list']];
 function vPlan(){
-  const p = sub.plan || 'outage';
-  return `<div class="chips">${PLAN_TABS.map(([k,l]) => `<span class="chip ${k===p?'on':''}" onclick="go('plan','${k}')">${l}</span>`).join('')}</div>` + ({outage:gOutage,bugout:gBugout,calc:vCalc,contacts:vContacts,todo:vTodo,covid:gCovid,radiation:gRadiation,smoke:gSmoke,radio:gRadio}[p])();
+  const p = sub.plan || 'first72';
+  return `<div class="chips">${PLAN_TABS.map(([k,l]) => `<span class="chip ${k===p?'on':''}" onclick="go('plan','${k}')">${l}</span>`).join('')}</div>` + ({outage:gOutage,bugout:gBugout,calc:vCalc,contacts:vContacts,todo:vTodo,covid:gCovid,radiation:gRadiation,smoke:gSmoke,radio:gRadio,first72:gFirst72,reading:vReading,shop:vShop,ident:vIdent}[p])();
 }
 function checkList(items, small){
   return items.map(c => `<label class="check ${c.done?'done':''}" style="color:var(--ink);font-size:15px;margin:0"><input type="checkbox" ${c.done?'checked':''} onchange="toggleCheck('${c.id}',this.checked)"><span>${esc(c.text)}</span></label>`).join('') || (small ? '<div class="okbox">All done.</div>' : '');
@@ -678,7 +732,81 @@ function groupBlocks(filterFn){
   return Object.entries(groups).map(([g, items]) => { const d = items.filter(i=>i.done).length;
     return `<div class="card"><div class="row"><h2 style="margin:0;flex:1">${esc(g)}</h2><span class="tag ${d===items.length?'ok':''}">${d}/${items.length}</span></div>${checkList(items)}<button class="btn alt sm" style="margin-top:8px" onclick="addCheck('${esc(g).replace(/'/g,"\\'")}')">+ Item</button></div>`; }).join('');
 }
-const vTodo = () => groupBlocks(c => !c.bag);
+const vTodo = () => groupBlocks(c => !c.bag && c.group !== 'Model numbers to find');
+
+
+function gFirst72(){ return `<div class="card guide"><h2>First 72 hours: the decisions</h2>
+<p>Most outages here are OTEC storm outages: hours, maybe a couple of days. The decisions below are about telling early if this one is bigger, and committing to a plan before everyone else realizes it. The reasoning follows Jonathan Hollerman's bug-in vs. bug-out framework (Reading list). We've adapted it to a rural, well-supplied home.</p>
+<h3>Hour 0–1: what kind of outage is it?</h3><ol>
+<li><b>Local:</b> OTEC answers or the outage map shows a cause, neighbors in town have power, cell and radio are normal. <b>Run the Outage plan.</b></li>
+<li><b>Regional:</b> La Grande, Baker and Pendleton are dark, and radio talks about a multi-state or grid event with no restoration time. <b>Go to grid-down mode below.</b></li>
+<li><b>Signs of something bigger:</b> cars, phones or radios stopped working at the same moment, or official word of an attack, a solar storm or a cyber event. <b>Assume weeks. Grid-down mode now.</b></li>
+<li>Check fast: NOAA radio, AM radio, a phone call or text to the out-of-area contact, Starlink on battery.</li></ol>
+<h3>Decision 1: stay or go (decide by hour 24)</h3>
+<p><b>Default: stay.</b> We're rural, with a well, generators, wood, stored food and neighbors. Hollerman's main warning is about people who wait to see how bad it gets and then try to leave. By then roads are crowded and travelers are targets. So decide early and commit.</p>
+<ul><li><b>Leave only if</b> the house can't be kept warm, water can't be had, fire or smoke threatens, there's an official evacuation, or a nuclear plant or dam threat applies to us.</li>
+<li>If leaving, go in the first 24 hours with bug-out bags, the Tundra fueled, and a destination someone is expecting.</li></ul>
+<h3>Decision 2: bring the family together (hours 0–6)</h3>
+<ul><li>Kids at school: follow the school's release plan unless it's a radiation emergency, when you stay put (see Radiation).</li>
+<li>Anyone away from home heads home now, while fuel pumps and roads still work.</li></ul>
+<h3>Decision 3: last trip to town? (hours 0–12 only)</h3>
+<ul><li>Fill every gas can and both vehicles, and get cash, prescriptions and any short supplies. After day 1, stores, pumps and card readers are likely down or mobbed.</li>
+<li>Don't go if it means a long wait or crowds. What we have on hand is the plan.</li></ul>
+<h3>Decision 4: rationing starts now, not when things run low (hour 24)</h3>
+<ul><li>Assume the outage lasts weeks until proven otherwise. Set daily fuel, water and food limits from Home's "days left".</li>
+<li>Generator schedule: Briggs in blocks for the well and furnace, Hondas for quiet hours. Cook once a day.</li></ul>
+<h3>Decision 5: who we team up with (days 1–3)</h3>
+<ul><li>Meet with the nearest neighbors on Bean Coffin Ln: agree on who checks on whom, share equipment (TLB, chainsaws, generators), and set a radio channel.</li>
+<li>Church phone tree: older members and families with infants first.</li></ul>
+<h3>Decision 6: keep a low profile (days 1–3 onward)</h3>
+<ul><li>Hollerman's advice: keep most supplies out of sight and don't advertise what we have. Generator noise and lights carry at night, so run the quiet Hondas after dark.</li>
+<li>Talk with Sarah ahead of time about what you'd do if desperate people show up. His view is that no supply is worth a fight.</li></ul>
+<h3>Day 3 check-in</h3>
+<ul><li>Is there official news of a restoration time? If no time has been given by day 3, plan for 2+ weeks.</li>
+<li>Recount everything in this app and adjust rations.</li></ul></div>`; }
+function vReading(){
+  const st = { review:['To review',''], keep:['Keep','ok'], skip:['Skip','bad'] };
+  const f = sub.rf || 'all';
+  const list = live('reading').filter(r => f === 'all' || r.status === f).sort((a,b) => a.order - b.order);
+  const areas = [...new Set(list.map(r => r.area))];
+  return `<div class="card"><h2>Reading list</h2><p class="note">Peer-reviewed or well-regarded sources by topic. Each one says what kind of source it is. Mark each <b>Keep</b> or <b>Skip</b> as you review. Tap <b>Save on device</b> to attach the PDF so it opens with no signal: open the link, Share → Save to Files, then attach it.</p>
+  <div class="chips">${[['all','All'],['review','To review'],['keep','Keep'],['skip','Skip']].map(([k,l])=>`<span class="chip ${k===f?'on':''}" onclick="sub.rf='${k}';render()">${l} (${k==='all'?live('reading').length:live('reading').filter(r=>r.status===k).length})</span>`).join('')}</div></div>`
+  + areas.map(a => `<div class="card"><h2>${esc(a)}</h2>${list.filter(r=>r.area===a).map(r => `<div class="item" style="align-items:flex-start"><div class="main">
+    <div class="t"><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a></div>
+    <div class="m">${esc(r.source)} · ${esc(r.year)}</div>
+    <div class="m"><span class="tag ${/peer-reviewed/i.test(r.type)&&!/not/i.test(r.type)?'ok':''}">${esc(r.type)}</span><span class="tag ${st[r.status][1]}">${st[r.status][0]}</span><span id="rstate-${r.id}"></span></div>
+    <div class="m" style="color:var(--ink)">${esc(r.why)}</div>
+    ${r.notes?`<div class="m">Notes: ${esc(r.notes)}</div>`:''}
+    <div class="row" style="margin-top:6px"><button class="btn sm" onclick="setRead('${r.id}','keep')">Keep</button><button class="btn alt sm" onclick="setRead('${r.id}','skip')">Skip</button><button class="btn alt sm" onclick="noteRead('${r.id}')">Note</button>
+    <label class="btn alt sm" style="margin:0;color:var(--pine)">Save on device<input type="file" accept="application/pdf,image/*" hidden onchange="attachRead('${r.id}',this.files[0])"></label>
+    <button class="btn alt sm" id="ropen-${r.id}" style="display:none" onclick="openRead('${r.id}')">Open saved</button></div></div></div>`).join('')}</div>`).join('')
+  + `<button class="btn" onclick="addRead()">+ Add a source</button>`;
+}
+function setRead(id, v){ const r = S.reading[id]; r.status = v; upsert('reading', r); render(); }
+function noteRead(id){ const r = S.reading[id]; const n = prompt('Notes on this source', r.notes || ''); if (n === null) return; r.notes = n; upsert('reading', r); render(); }
+function addRead(){ const title = prompt('Title'); if (!title) return; const url = prompt('Link (URL)') || ''; const area = prompt('Topic (e.g. Medical, Water)', 'Other') || 'Other'; upsert('reading', { id: uid(), area, title, source:'', year:'', type:'Added by us', url, why:'', status:'review', notes:'', order: now() }); render(); }
+async function attachRead(id, file){ if (!file) return; await DB.put('files', 'read-' + id, file); const r = S.reading[id]; r.fileName = file.name; r.dropboxPath = ''; upsert('reading', r); toast('Saved on this device'); render(); }
+async function openRead(id){ const b = await DB.get('files', 'read-' + id); if (!b) return toast('Not on this device'); const u = URL.createObjectURL(b); const a = document.createElement('a'); a.href = u; a.target = '_blank'; document.body.appendChild(a); a.click(); a.remove(); }
+async function markReadStates(){ for (const r of live('reading')){ const b = await DB.get('files', 'read-' + r.id); const o = $('#ropen-' + r.id), t = $('#rstate-' + r.id); if (b){ if (o) o.style.display = ''; if (t) t.innerHTML = '<span class="tag ok">On device</span>'; } } }
+
+
+const amzUrl = q => 'https://www.amazon.com/s?k=' + encodeURIComponent(q);
+function shopItems(){ return live('supplies').filter(s => s.amazon && (Number(s.have)||0) < Number(s.need)).sort((a,b)=>a.category.localeCompare(b.category)||a.name.localeCompare(b.name)); }
+function vShop(){
+  const items = shopItems(); const cats = [...new Set(items.map(s=>s.category))];
+  return `<div class="card"><h2>Shopping list (${items.length})</h2><p class="note">Everything below target that can be bought. Each link opens an Amazon search. Items marked <span class="tag warn">ID first</span> need a model number first, so the part fits. The list updates as counts go up.</p>
+  <div class="row"><button class="btn sm" onclick="copyShop()">Copy list</button></div></div>`
+  + cats.map(c => `<div class="card"><h2>${esc(c)}</h2>${items.filter(s=>s.category===c).map(s => `<div class="item"><div class="main"><div class="t"><a href="${amzUrl(s.amazon)}" target="_blank" rel="noopener">${esc(s.name)}</a></div>
+   <div class="m">Need ${fmt(Number(s.need)-(Number(s.have)||0))} ${esc(s.unit)}${s.identify ? ` · <span class="tag warn">ID first</span>${esc(s.identify)}` : ''}</div></div>
+   <button class="btn alt sm" onclick="editSupply('${s.id}')">Edit</button></div>`).join('')}</div>`).join('');
+}
+function copyShop(){ const t = shopItems().map(s => `- ${s.name}: ${fmt(Number(s.need)-(Number(s.have)||0))} ${s.unit}${s.identify ? ' (ID first: ' + s.identify + ')' : ''} ${amzUrl(s.amazon)}`).join('\n'); navigator.clipboard && navigator.clipboard.writeText(t).then(()=>toast('List copied'), ()=>toast('Copy failed')); }
+function vIdent(){
+  const needs = live('supplies').filter(s => s.identify && (Number(s.have)||0) < Number(s.need));
+  return groupBlocks(c => c.group === 'Model numbers to find')
+   + `<div class="card"><h2>Parts waiting on a model number</h2>${needs.map(s => `<div class="item"><div class="main"><div class="t">${esc(s.name)}</div><div class="m">${esc(s.identify)}</div></div></div>`).join('') || '<div class="okbox">Nothing waiting.</div>'}
+   <p class="note">Fastest way: photograph each label, add the photos in More → Photos for Claude, then tell Claude to check the inbox.</p></div>`;
+}
 
 function gOutage(){ return `<div class="card guide">
 <h2>Power is out — what we do</h2>
@@ -686,7 +814,7 @@ function gOutage(){ return `<div class="card guide">
 <h3>First hour</h3><ol>
 <li>Headcount. Everyone to the warm room with headlamps.</li>
 <li>Check OTEC: text "outage" to 541-406-6980 or call 1-866-430-4265. Turn on the NOAA radio.</li>
-<li>Fill tubs and every jug while the well pressure tank still has water.</li>
+<li>Fill a tub and jugs from the pressure tank before the first generator run, as a backup if the pump or generator fails.</li>
 <li>Unplug electronics (surge when power returns).</li>
 <li>Text the out-of-area contact.</li></ol>
 <h3>Our generators</h3><ul>
@@ -827,6 +955,7 @@ function vMore(){
   const conn = !!(settings.refresh);
   return `<div class="card"><h2>Sync with Dropbox</h2>
   <p class="note">Everything works offline on this device. When there's a connection it syncs with <b>${esc(settings.folder)}/preparedness.json</b>, and manuals download so they're available offline.</p>
+  ${settings.fromLibrary ? '<div class="okbox" style="margin:8px 0">Using the library app\'s Dropbox sign-in on this device. Nothing to paste.</div>' : ''}
   <label>Dropbox app key (same as the library app)</label><input id="appkey" value="${esc(settings.appKey||'')}" onchange="settings.appKey=this.value.trim();saveDevice()">
   <label>Dropbox folder</label><input value="${esc(settings.folder)}" onchange="settings.folder=this.value.trim()||'/Railey Preparedness';saveDevice()">
   <div class="row" style="margin-top:10px">${conn ? `<button class="btn" onclick="Sync.run()">Sync now</button><button class="btn alt" onclick="Sync.disconnect()">Disconnect</button>` : `<button class="btn" onclick="Sync.connect()">Connect Dropbox</button>`}</div>
@@ -970,6 +1099,7 @@ const Sync = (() => {
       for (const k of await DB.keys('outbox')){ const o = await DB.get('outbox', k); const res = await upload(`${F}/photos/inbox/${o.name}`, o.blob, null, true); if (!res.conflict){ await DB.del('outbox', k); sent++; } }
       // 2. manuals added on this device
       for (const m of live('manuals')) if (!m.dropboxPath){ const b = await DB.get('files', m.id); if (!b) continue; const path = `${F}/manuals/${m.id}-${(m.fileName||m.title).replace(/[\\/:*?"<>|]/g,'')}`; const res = await upload(path, b, null); if (!res.conflict){ m.dropboxPath = path; m.updatedAt = now(); } }
+      for (const r of live('reading')) if (r.fileName && !r.dropboxPath){ const b = await DB.get('files', 'read-' + r.id); if (!b) continue; const path = `${F}/reading/${r.id}-${r.fileName.replace(/[\\/:*?"<>|]/g,'')}`; const res = await upload(path, b, null); if (!res.conflict){ r.dropboxPath = path; r.updatedAt = now(); } }
       await DB.put('kv', 'state', S);
       // 3. data file, with retry if another device saved at the same moment
       const path = `${F}/preparedness.json`;
@@ -985,6 +1115,7 @@ const Sync = (() => {
       }
       // 4. download manuals not yet on this device
       let got = 0;
+      for (const r of live('reading')) if (r.dropboxPath && !(await DB.get('files', 'read-' + r.id))){ const d = await download(r.dropboxPath); if (d){ await DB.put('files', 'read-' + r.id, d.blob); got++; } }
       for (const m of live('manuals')) if (m.dropboxPath && !(await DB.get('files', m.id))){ const d = await download(m.dropboxPath); if (d){ await DB.put('files', m.id, d.blob); got++; } }
       status(`Synced ${new Date().toLocaleString()}${sent ? ` · ${sent} photo(s) sent` : ''}${got ? ` · ${got} manual(s) downloaded` : ''}`, true);
       if (!$('#sheet')) render();
@@ -1017,7 +1148,7 @@ function renderSync(state){
   Sync.run(true);
 })();
 // keep the outbox count and manual states fresh when those views render
-const _render = render; render = function(){ _render(); if (tab === 'more') { showOutbox(); const el = $('#persist'); if (el) el.textContent = settings.persisted ? 'storage protected' : 'storage may be cleared if the phone runs low'; } if (tab === 'equipment') markManualStates(); };
+const _render = render; render = function(){ _render(); if (tab === 'more') { showOutbox(); const el = $('#persist'); if (el) el.textContent = settings.persisted ? 'storage protected' : 'storage may be cleared if the phone runs low'; } if (tab === 'equipment') markManualStates(); if (tab === 'plan' && sub.plan === 'reading') markReadStates(); };
 </script>
 </body>
 </html>
