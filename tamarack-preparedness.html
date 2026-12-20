@@ -75,6 +75,12 @@ label{font-size:12px;color:var(--mut);display:block;margin:8px 0 3px}
 .tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:9px;background:#efe9db;color:#5a5240;margin-right:4px}
 .tag.ok{background:#e2efe3;color:var(--ok)} .tag.warn{background:#f6ecd2;color:#8a6210} .tag.bad{background:#f5dfda;color:var(--bad)}
 .check{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line)}
+.swipe{position:relative;overflow:hidden}
+.swipe .del{position:absolute;right:0;top:0;bottom:0;width:84px;border:0;background:var(--bad);color:#fff;font-weight:700;font-size:15px}
+.swipe .check{position:relative;background:var(--card,#fff);transition:transform .18s;touch-action:pan-y}
+.swipe.dragging .check{transition:none}
+#toast{position:fixed;left:12px;right:12px;bottom:84px;background:#1d2420;color:#fff;border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:10px;z-index:50;font-size:15px}
+#toast button{margin-left:auto;background:none;border:0;color:var(--gold);font-weight:700;font-size:15px}
 .check:first-of-type{border-top:0}
 .check input{width:20px;height:20px;margin-top:1px;flex:none}
 .check.done span{color:var(--mut);text-decoration:line-through}
@@ -831,8 +837,38 @@ function vPlan(){
   return `<div class="card" style="padding:10px 14px"><label style="margin:0 0 4px">Section</label><select onchange="go('plan',this.value)">${PLAN_TABS.map(([k,l]) => `<option value="${k}" ${k===p?'selected':''}>${l}</option>`).join('')}</select></div>` + ({outage:gOutage,bugout:gBugout,calc:vCalc,contacts:vContacts,todo:vTodo,covid:gCovid,radiation:gRadiation,smoke:gSmoke,radio:gRadio,first72:gFirst72,shutoffs:vShutoffs,reading:vReading,shop:vShop,ident:vIdent}[p])();
 }
 function checkList(items, small){
-  return items.map(c => `<label class="check ${c.done?'done':''}" style="color:var(--ink);font-size:15px;margin:0"><input type="checkbox" ${c.done?'checked':''} onchange="toggleCheck('${c.id}',this.checked)"><span>${esc(c.text)}</span></label>`).join('') || (small ? '<div class="okbox">All done.</div>' : '');
+  return items.map(c => `<div class="swipe" data-id="${c.id}"><button class="del" onclick="delCheck('${c.id}')">Delete</button><label class="check ${c.done?'done':''}" style="color:var(--ink);font-size:15px;margin:0"><input type="checkbox" ${c.done?'checked':''} onchange="toggleCheck('${c.id}',this.checked)"><span>${esc(c.text)}</span></label></div>`).join('') || (small ? '<div class="okbox">All done.</div>' : '');
 }
+/* swipe left on a checklist item to delete it (with Undo) */
+let swX = null, swY = 0, swEl = null, swDx = 0, swAxis = '';
+document.addEventListener('touchstart', e => {
+  const el = e.target.closest('.swipe'); document.querySelectorAll('.swipe.open').forEach(o => { if (o !== el){ o.classList.remove('open'); o.querySelector('.check').style.transform=''; } });
+  if (!el || e.target.closest('.del')) return; swEl = el; swX = e.touches[0].clientX; swY = e.touches[0].clientY; swDx = 0; swAxis = '';
+}, { passive: true });
+document.addEventListener('touchmove', e => {
+  if (!swEl) return; const dx = e.touches[0].clientX - swX, dy = e.touches[0].clientY - swY;
+  if (!swAxis){ if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; swAxis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'; }
+  if (swAxis !== 'x') return;
+  const base = swEl.classList.contains('open') ? -84 : 0; swDx = Math.min(0, Math.max(-110, base + dx));
+  swEl.classList.add('dragging'); swEl.querySelector('.check').style.transform = `translateX(${swDx}px)`;
+}, { passive: true });
+document.addEventListener('touchend', () => {
+  if (!swEl) return; const el = swEl; swEl = null; el.classList.remove('dragging'); if (swAxis !== 'x') return;
+  const row = el.querySelector('.check');
+  if (swDx < -100) delCheck(el.dataset.id);
+  else if (swDx < -40){ el.classList.add('open'); row.style.transform = 'translateX(-84px)'; }
+  else { el.classList.remove('open'); row.style.transform = ''; }
+});
+document.addEventListener('click', e => { const el = e.target.closest('.swipe.open'); if (el && !e.target.closest('.del')){ e.preventDefault(); el.classList.remove('open'); el.querySelector('.check').style.transform=''; } }, true);
+let lastDeleted = null;
+async function delCheck(id){
+  const c = S.checks[id]; if (!c) return; lastDeleted = JSON.parse(JSON.stringify(c));
+  await remove('checks', id); render();
+  let t = document.getElementById('toast'); if (t) t.remove();
+  t = document.createElement('div'); t.id = 'toast'; t.innerHTML = `<span>Deleted “${esc(c.text.slice(0,40))}${c.text.length>40?'…':''}”</span><button onclick="undoDel()">Undo</button>`;
+  document.body.appendChild(t); clearTimeout(window._tt); window._tt = setTimeout(() => t.remove(), 6000);
+}
+function undoDel(){ if (!lastDeleted) return; lastDeleted.updatedAt = now(); upsert('checks', lastDeleted); lastDeleted = null; const t = document.getElementById('toast'); if (t) t.remove(); render(); }
 function toggleCheck(id, v){ const c = S.checks[id]; c.done = v; upsert('checks', c); setTimeout(render, 150); }
 function addCheck(group){ const t = prompt('Add item to "' + group + '"'); if (!t) return; upsert('checks', { id: uid(), group, text: t, done:false, order: now(), bag: /bag/i.test(group) }); render(); }
 function groupBlocks(filterFn){
@@ -841,7 +877,7 @@ function groupBlocks(filterFn){
   return Object.entries(groups).map(([g, items]) => { const d = items.filter(i=>i.done).length;
     return `<div class="card"><div class="row"><h2 style="margin:0;flex:1">${esc(g)}</h2><span class="tag ${d===items.length?'ok':''}">${d}/${items.length}</span></div>${checkList(items)}<button class="btn alt sm" style="margin-top:8px" onclick="addCheck('${esc(g).replace(/'/g,"\\'")}')">+ Item</button></div>`; }).join('');
 }
-const vTodo = () => groupBlocks(c => !c.bag && c.group !== 'Model numbers to find');
+const vTodo = () => '<p class="note" style="margin:4px 2px 8px">Swipe an item left to delete it.</p>' + groupBlocks(c => !c.bag && c.group !== 'Model numbers to find');
 
 
 function gFirst72(){ return `<div class="card guide"><h2>First 72 hours: the decisions</h2>
