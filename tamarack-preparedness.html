@@ -28,6 +28,17 @@ nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px
 nav button{flex:1;border:0;background:none;padding:9px 2px 8px;font-size:11px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px}
 nav button .i{font-size:19px;line-height:1}
 nav button.on{color:var(--pine);font-weight:600}
+nav button.sosbtn{color:var(--bad);font-weight:700}
+nav button.sosbtn .i{background:var(--bad);color:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:15px}
+.sosgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sostile{border:0;border-radius:16px;padding:16px 12px;text-align:left;color:#fff;font-size:17px;font-weight:700;min-height:86px;line-height:1.2}
+.sostile small{display:block;font-weight:400;font-size:12px;opacity:.9;margin-top:4px}
+.callbar{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px}
+.callbar a{flex:none;text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px;color:var(--ink);font-size:14px}
+.callbar a b{display:block;font-size:16px;color:var(--bad)}
+.steps{font-size:17px;line-height:1.45}
+.steps ol{padding-left:24px}.steps li{margin:8px 0}
+.steps h3{font-size:15px;margin:16px 0 4px;color:var(--pine);text-transform:uppercase;letter-spacing:.4px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
 .card h2{font-size:16px;margin:0 0 8px}
 .card h3{font-size:14px;margin:12px 0 6px}
@@ -114,7 +125,7 @@ summary{font-weight:600;cursor:pointer}
    Photos for Claude: /Railey Preparedness/photos/inbox/
    ===================================================================== */
 
-const APP_VERSION = '1.2.0';
+const APP_VERSION = '1.3.0';
 const ZXING_URL = 'https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';
 const COLS = ['supplies','equipment','manuals','contacts','checks','people','reading'];
 
@@ -241,6 +252,18 @@ const SEED_SUPPLIES = [
  ["Engine spares","Honda parallel cable (EU2000i)",1,"each",{"rev": 3, "amazon": "Honda EU2000i parallel kit cable"}],
  ["Engine spares","Siphon / transfer pump",1,"each",{"rev": 3, "amazon": "fuel transfer siphon pump"}],
  ["Engine spares","Ethanol-free gas for storage (or stabilizer)",10,"gal",{"rev": 3, "amazon": ""}],
+ ["Tools", "Spare house and vehicle keys (on one ring, in the document pouch)", 1, "set", {"rev": 6, "amazon": "", "notes": "On the REI and Red Cross lists"}],
+ ["Shelter", "Rain ponchos", 5, "each", {"rev": 6, "amazon": "rain poncho reusable"}],
+ ["Cooking", "Paper plates, cups, utensils (no-water dishes)", 1, "month", {"rev": 6, "amazon": "paper plates cups utensils bulk"}],
+ ["Fire", "Waterproof matches + lighters", 1, "set", {"rev": 6, "amazon": "waterproof matches stormproof"}],
+ ["Medical", "Spare eyeglasses / contact lens supplies", 1, "set", {"rev": 6, "amazon": "", "notes": "Red Cross and Connecticut lists"}],
+ ["Medical", "List of doctors, prescriptions and allergies (printed)", 1, "each", {"rev": 6, "amazon": ""}],
+ ["Medical", "First-aid book, printed (e.g. Where There Is No Doctor)", 1, "each", {"rev": 6, "amazon": "Where There Is No Doctor book"}],
+ ["Kids", "Notebook, pencils, cards, books", 1, "set", {"rev": 6, "amazon": ""}],
+ ["Animals", "Pet / animal food and meds (2+ weeks)", 1, "set", {"rev": 6, "amazon": "", "identify": "Which animals do we need to plan for?"}],
+ ["Comms", "Faraday bag or metal can with spare small electronics (NOAA radio, GMRS handheld, headlamp, solar charger)", 1, "each", {"rev": 6, "amazon": "faraday bag electronics", "notes": "Hollerman report: shield spares from EMP / solar storm"}],
+ ["Comms", "CB radio + antenna for the Tundra (listen to I-84 truckers, ch. 19)", 1, "each", {"rev": 6, "amazon": "Cobra 29 CB radio truck antenna kit"}],
+ ["Money", "Emergency savings (several months of expenses)", 1, "goal", {"rev": 6, "amazon": "", "notes": "Church preparedness guides and the COVID lessons both stress financial preparedness"}],
  ["Wood","Chainsaw chaps, helmet with face screen, ear protection",2,"sets",{"rev": 3, "amazon": "chainsaw chaps helmet"}],
  ["Wood","Splitting maul, wedges, sledge",1,"set",{"rev": 3, "amazon": "splitting maul wedge set"}],
  ["Wood","Peavey / cant hook",1,"each",{"rev": 3, "amazon": "peavey log tool"}],
@@ -474,7 +497,7 @@ const SEED_EQUIPMENT = [{"id": "seed-e-chainsaw-1", "name": "Chainsaw 1", "categ
 "updatedAt": 2
 }
 ];
-const SEED_READING = [["Planning", "Are You Ready? An In-Depth Guide to Citizen Preparedness", "FEMA", "2020", "Official guidance", "https://www.ready.gov/sites/default/files/2021-03/are-you-ready-guide.pdf", "FEMA's most complete household guide, hazard by hazard."], ["Planning", "Be 2 Weeks Ready tool kit (8 units)", "Oregon Dept. of Emergency Management", "2024", "Official guidance", "https://www.oregon.gov/OEM/hazardsprep/Pages/2-Weeks-Ready.aspx", "Oregon's own 2-week standard: plan, food, water, sanitation, shelter, first aid."], ["Grid down", "Enhancing the Resilience of the Nation's Electricity System", "National Academies of Sciences, Engineering, and Medicine", "2017", "Peer-reviewed consensus report", "https://nap.nationalacademies.org/read/24836", "Independent, peer-reviewed study of multi-state outages lasting 3+ days. Why they happen and what fails."], ["Grid down", "Surviving a Catastrophic Power Outage", "CISA / National Infrastructure Advisory Council", "2018", "Federal advisory report", "https://cisa.gov/sites/default/files/publications/NIAC%20Catastrophic%20Power%20Outage%20Study_FINAL.pdf", "What weeks-to-months outages would do to water, fuel, communications and supply chains."], ["Grid down", "Should I Bug Out or Survive in Place? Parts 1 & 2", "Jonathan Hollerman (SurvivalBlog)", "2019", "Practitioner opinion, not peer-reviewed", "https://survivalblog.com/should-i-bug-out-or-survive-in-place-part-2-by-jonathan-hollerman/", "The bug-in vs. bug-out reasoning behind the First 72 hours card."], ["Water", "Emergency Disinfection of Drinking Water", "U.S. EPA", "2017", "Official guidance", "https://www.epa.gov/ground-water-and-drinking-water/emergency-disinfection-drinking-water", "Boiling and bleach doses by volume."], ["Water", "Technical Notes on Drinking-Water, Sanitation and Hygiene in Emergencies (15 notes)", "WHO / WEDC, Loughborough University", "2013", "Evidence-based technical guidance", "https://wedc-knowledge.lboro.ac.uk/resources/who_notes/WHO_TNE_ALL.pdf", "Cleaning wells, how much water people need, point-of-use treatment, latrines."], ["Food", "Keep Your Food Safe During Emergencies", "USDA Food Safety and Inspection Service", "current", "Official guidance", "https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/emergencies/keep-your-food-safe-during-emergencies", "Fridge and freezer timelines; what to keep and what to toss."], ["Food", "An Approach to Longer-Term Food Storage", "BYU Nutrition, Dietetics & Food Science", "2024", "University research-based guidance", "https://ndfs.byu.edu/https:/brightspotcdn.byu.edu/66/a8/0a18984741f6a699f6034adbbb30/an-approach-to-longer-term-food-storage-6june2024.pdf", "Amounts per person per year and shelf-life research behind #10-can storage (wheat, rice, oats, beans)."], ["Medical", "Where There Is No Doctor", "Hesperian Health Guides (Werner et al.)", "2025", "Standard reference (independently evaluated)", "https://store.hesperian.org/HB/prod/B010R.html", "The classic medical handbook for when care is far away. Free PDF chapters from Hesperian."], ["Medical", "What to do \"Where There Is No Doctor\": a systematic evaluation", "Babu & Eisenberg, University of Washington (JAMA 2010)", "2010", "Peer-reviewed evaluation", "https://faculty.washington.edu/dtae/manuscripts/wtind%20complete%20PDF%20March%209%202010.pdf", "A systematic check of the handbook's medical accuracy."], ["Medical", "Stop the Bleed: Bleeding Control for the Injured", "American College of Surgeons", "2017", "Consensus guidance (Hartford Consensus)", "https://police.ucsd.edu/_files/Stop-the-Bleed.pdf", "Pressure, packing, tourniquets. The #1 skill when 911 is slow or down."], ["Medical", "Accidental Hypothermia: Wilderness Medical Society guidelines (AFP summary)", "American Family Physician / WMS", "2020", "Peer-reviewed clinical guideline", "https://www.aafp.org/pubs/afp/issues/2020/1101/p571.pdf", "Recognizing and treating hypothermia without a hospital. Matters in a winter outage."], ["Medical", "Frostbite: WMS recommendations for prevention and treatment (AFP summary)", "American Family Physician / WMS", "2020", "Peer-reviewed clinical guideline", "https://aafp.org/pubs/afp/issues/2020/0401/p440.pdf", "When to rewarm and when not to (refreezing risk)."], ["Medical", "WMS Frostbite Clinical Practice Guidelines: 2024 Update", "Wilderness & Environmental Medicine", "2024", "Peer-reviewed clinical guideline", "https://journals.sagepub.com/doi/10.1177/10806032231222359", "Full current guideline (may need a login for the full text)."], ["Radiation", "Preparing for a Radiation Emergency (Get inside, stay inside, stay tuned)", "CDC", "current", "Official guidance", "https://www.cdc.gov/radiation-emergencies/safety/index.html", "Sheltering, decontamination, food and water."], ["Radiation", "Potassium Iodide (KI)", "CDC", "current", "Official guidance", "https://www.cdc.gov/radiation-emergencies/treatment/potassium-iodide.html", "What KI does and doesn't do; only on official instruction."], ["Radiation", "Planning Guidance for Response to a Nuclear Detonation, 3rd ed.", "FEMA and federal partners", "2022", "Interagency research-based guidance", "https://www.fema.gov/sites/default/files/documents/fema_nuc-detonation-planning-guide.pdf", "Why sheltering in place for the first 24+ hours saves the most lives; fallout timing."], ["Radiation", "Nuclear Detonation Response Guidance: Planning for the First 72 Hours", "FEMA", "2023", "Official guidance", "https://remm.hhs.gov/fema_oet-72-hour-nuclear-detonation-response-guidance.pdf", "Companion to the planning guidance, focused on the first three days."], ["Radiation", "Nuclear War Survival Skills (ORNL-5037)", "Cresson Kearny, Oak Ridge National Laboratory", "1979", "Government lab research report (dated)", "https://apps.dtic.mil/sti/pdfs/ADA328301.pdf", "Field-tested expedient shelters, ventilation and water. Old, but still widely cited."], ["Power & CO", "Power Outages and Generator Safety", "Ready.gov (FEMA)", "current", "Official guidance", "https://www.ready.gov/power-outages", "Carbon monoxide, safe generator placement, food and medicine."], ["Fire", "Evacuation levels and live fire maps", "Oregon (wildfire.oregon.gov)", "current", "Official guidance", "https://wildfire.oregon.gov/evacuations", "Be Ready / Be Set / Go Now, plus the evacuation checklist."]];
+const SEED_READING = [["Grid down","Grid Down: Death of a Nation (4th ed.)","Jonathan Hollerman / EMP Task Force (Grid Down Consulting)","2023","Advocacy report, not peer-reviewed","library/grid-down-death-of-a-nation.pdf","From our Prep folder. Free to share, per the report. Day-by-day picture of a nationwide grid failure; his advice: plan for help not coming, store water and a way to purify it, and prepare with your community."],["Planning", "Are You Ready? An In-Depth Guide to Citizen Preparedness", "FEMA", "2020", "Official guidance", "https://www.ready.gov/sites/default/files/2021-03/are-you-ready-guide.pdf", "FEMA's most complete household guide, hazard by hazard."], ["Planning", "Be 2 Weeks Ready tool kit (8 units)", "Oregon Dept. of Emergency Management", "2024", "Official guidance", "https://www.oregon.gov/OEM/hazardsprep/Pages/2-Weeks-Ready.aspx", "Oregon's own 2-week standard: plan, food, water, sanitation, shelter, first aid."], ["Grid down", "Enhancing the Resilience of the Nation's Electricity System", "National Academies of Sciences, Engineering, and Medicine", "2017", "Peer-reviewed consensus report", "https://nap.nationalacademies.org/read/24836", "Independent, peer-reviewed study of multi-state outages lasting 3+ days. Why they happen and what fails."], ["Grid down", "Surviving a Catastrophic Power Outage", "CISA / National Infrastructure Advisory Council", "2018", "Federal advisory report", "https://cisa.gov/sites/default/files/publications/NIAC%20Catastrophic%20Power%20Outage%20Study_FINAL.pdf", "What weeks-to-months outages would do to water, fuel, communications and supply chains."], ["Grid down", "Should I Bug Out or Survive in Place? Parts 1 & 2", "Jonathan Hollerman (SurvivalBlog)", "2019", "Practitioner opinion, not peer-reviewed", "https://survivalblog.com/should-i-bug-out-or-survive-in-place-part-2-by-jonathan-hollerman/", "The bug-in vs. bug-out reasoning behind the First 72 hours card."], ["Water", "Emergency Disinfection of Drinking Water", "U.S. EPA", "2017", "Official guidance", "https://www.epa.gov/ground-water-and-drinking-water/emergency-disinfection-drinking-water", "Boiling and bleach doses by volume."], ["Water", "Technical Notes on Drinking-Water, Sanitation and Hygiene in Emergencies (15 notes)", "WHO / WEDC, Loughborough University", "2013", "Evidence-based technical guidance", "https://wedc-knowledge.lboro.ac.uk/resources/who_notes/WHO_TNE_ALL.pdf", "Cleaning wells, how much water people need, point-of-use treatment, latrines."], ["Food", "Keep Your Food Safe During Emergencies", "USDA Food Safety and Inspection Service", "current", "Official guidance", "https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/emergencies/keep-your-food-safe-during-emergencies", "Fridge and freezer timelines; what to keep and what to toss."], ["Food", "An Approach to Longer-Term Food Storage", "BYU Nutrition, Dietetics & Food Science", "2024", "University research-based guidance", "https://ndfs.byu.edu/https:/brightspotcdn.byu.edu/66/a8/0a18984741f6a699f6034adbbb30/an-approach-to-longer-term-food-storage-6june2024.pdf", "Amounts per person per year and shelf-life research behind #10-can storage (wheat, rice, oats, beans)."], ["Medical", "Where There Is No Doctor", "Hesperian Health Guides (Werner et al.)", "2025", "Standard reference (independently evaluated)", "https://store.hesperian.org/HB/prod/B010R.html", "The classic medical handbook for when care is far away. Free PDF chapters from Hesperian."], ["Medical", "What to do \"Where There Is No Doctor\": a systematic evaluation", "Babu & Eisenberg, University of Washington (JAMA 2010)", "2010", "Peer-reviewed evaluation", "https://faculty.washington.edu/dtae/manuscripts/wtind%20complete%20PDF%20March%209%202010.pdf", "A systematic check of the handbook's medical accuracy."], ["Medical", "Stop the Bleed: Bleeding Control for the Injured", "American College of Surgeons", "2017", "Consensus guidance (Hartford Consensus)", "https://police.ucsd.edu/_files/Stop-the-Bleed.pdf", "Pressure, packing, tourniquets. The #1 skill when 911 is slow or down."], ["Medical", "Accidental Hypothermia: Wilderness Medical Society guidelines (AFP summary)", "American Family Physician / WMS", "2020", "Peer-reviewed clinical guideline", "https://www.aafp.org/pubs/afp/issues/2020/1101/p571.pdf", "Recognizing and treating hypothermia without a hospital. Matters in a winter outage."], ["Medical", "Frostbite: WMS recommendations for prevention and treatment (AFP summary)", "American Family Physician / WMS", "2020", "Peer-reviewed clinical guideline", "https://aafp.org/pubs/afp/issues/2020/0401/p440.pdf", "When to rewarm and when not to (refreezing risk)."], ["Medical", "WMS Frostbite Clinical Practice Guidelines: 2024 Update", "Wilderness & Environmental Medicine", "2024", "Peer-reviewed clinical guideline", "https://journals.sagepub.com/doi/10.1177/10806032231222359", "Full current guideline (may need a login for the full text)."], ["Radiation", "Preparing for a Radiation Emergency (Get inside, stay inside, stay tuned)", "CDC", "current", "Official guidance", "https://www.cdc.gov/radiation-emergencies/safety/index.html", "Sheltering, decontamination, food and water."], ["Radiation", "Potassium Iodide (KI)", "CDC", "current", "Official guidance", "https://www.cdc.gov/radiation-emergencies/treatment/potassium-iodide.html", "What KI does and doesn't do; only on official instruction."], ["Radiation", "Planning Guidance for Response to a Nuclear Detonation, 3rd ed.", "FEMA and federal partners", "2022", "Interagency research-based guidance", "https://www.fema.gov/sites/default/files/documents/fema_nuc-detonation-planning-guide.pdf", "Why sheltering in place for the first 24+ hours saves the most lives; fallout timing."], ["Radiation", "Nuclear Detonation Response Guidance: Planning for the First 72 Hours", "FEMA", "2023", "Official guidance", "https://remm.hhs.gov/fema_oet-72-hour-nuclear-detonation-response-guidance.pdf", "Companion to the planning guidance, focused on the first three days."], ["Radiation", "Nuclear War Survival Skills (ORNL-5037)", "Cresson Kearny, Oak Ridge National Laboratory", "1979", "Government lab research report (dated)", "https://apps.dtic.mil/sti/pdfs/ADA328301.pdf", "Field-tested expedient shelters, ventilation and water. Old, but still widely cited."], ["Power & CO", "Power Outages and Generator Safety", "Ready.gov (FEMA)", "current", "Official guidance", "https://www.ready.gov/power-outages", "Carbon monoxide, safe generator placement, food and medicine."], ["Fire", "Evacuation levels and live fire maps", "Oregon (wildfire.oregon.gov)", "current", "Official guidance", "https://wildfire.oregon.gov/evacuations", "Be Ready / Be Set / Go Now, plus the evacuation checklist."]];
 const SEED_PEOPLE = [['Matt','adult','M'],['Sarah','adult','F'],['Kid 1','child',''],['Kid 2','child',''],['Kid 3','child','']];
 
 function seedState(){
@@ -578,12 +601,84 @@ function readiness(){
 }
 
 /* ---------- UI shell ---------- */
-const TABS = [['home','⌂','Home'],['supplies','▦','Supplies'],['equipment','⚙','Equipment'],['plan','☰','Plan'],['more','•••','More']];
-function renderNav(){ $('#nav').innerHTML = TABS.map(([k,i,l]) => `<button class="${tab===k?'on':''}" onclick="go('${k}')"><span class="i">${i}</span>${l}</button>`).join(''); }
+const TABS = [['sos','!','Emergency'],['home','⌂','Home'],['supplies','▦','Supplies'],['equipment','⚙','Gear'],['plan','☰','Plan'],['more','•••','More']];
+function renderNav(){ $('#nav').innerHTML = TABS.map(([k,i,l]) => `<button class="${tab===k?'on':''} ${k==='sos'?'sosbtn':''}" onclick="${k==='sos'?"sub.sos='';":''}go('${k}')"><span class="i">${i}</span>${l}</button>`).join(''); }
 function go(t, s){ tab = t; if (s !== undefined) sub[t] = s; renderNav(); render(); window.scrollTo(0,0); }
-function render(){ const v = $('#view'); v.innerHTML = ({home:vHome,supplies:vSupplies,equipment:vEquipment,plan:vPlan,more:vMore}[tab])(); renderSync(); }
+function render(){ const v = $('#view'); v.innerHTML = ({sos:vSOS,home:vHome,supplies:vSupplies,equipment:vEquipment,plan:vPlan,more:vMore}[tab])(); renderSync(); }
 function sheet(html){ closeSheet(); const d = document.createElement('div'); d.className='sheet'; d.id='sheet'; d.innerHTML=`<div class="body">${html}</div>`; d.addEventListener('click', e => { if (e.target === d) closeSheet(); }); document.body.appendChild(d); }
 function closeSheet(){ const s = $('#sheet'); if (s) s.remove(); stopScan(); }
+
+
+/* ---------- EMERGENCY (one tap, plain steps) ---------- */
+const SOS = [
+ ['medical','Injury or medical','Bleeding, CPR, CO, cold', '#b5402f'],
+ ['housefire','House fire','Get out, stay out', '#c2491d'],
+ ['evac','Evacuate now','Wildfire, Level 3', '#b5532f'],
+ ['power','Power is out','First hour, first day', '#c08a1e'],
+ ['griddown','Big outage / grid down','Region dark, no word', '#7a5b14'],
+ ['winter','Winter storm','Home or stuck in vehicle', '#3d6e8f'],
+ ['smoke','Wildfire smoke','Bad air', '#6b736d'],
+ ['shelter','Shelter in place','Radiation or hazmat', '#4f7a45'],
+ ['quake','Earthquake','Drop, cover, hold on', '#5a5240'],
+];
+function callBar(){
+  const c = n => live('contacts').find(x => x.role === n);
+  const list = [['911','911'],['OTEC outage','1-866-430-4265'],['County Emergency','541-963-1009'],['Poison Center','1-800-222-1222']];
+  const out = live('contacts').find(x => /out-of-area/i.test(x.role) && x.phone);
+  if (out) list.splice(1, 0, ['Out-of-area: ' + (out.name || 'contact'), out.phone]);
+  return `<div class="callbar">${list.map(([l,n]) => `<a href="tel:${n.replace(/[^0-9+]/g,'')}"><b>${esc(n)}</b>${esc(l)}</a>`).join('')}</div>`;
+}
+function vSOS(){
+  const k = sub.sos;
+  if (!k) return callBar() + `<div class="card" style="padding:12px 14px"><h2 style="margin:0">What's happening?</h2><div class="note">Tap one. Each screen is short steps, in order.</div></div>
+  <div class="sosgrid">${SOS.map(([id,t,d,c]) => `<button class="sostile" style="background:${c}" onclick="sub.sos='${id}';render();window.scrollTo(0,0)">${t}<small>${d}</small></button>`).join('')}</div>
+  <div class="card" style="margin-top:12px"><div class="row"><button class="btn alt sm" onclick="go('plan','shutoffs')">Home shutoffs</button><button class="btn alt sm" onclick="go('plan','contacts')">All contacts</button><button class="btn alt sm" onclick="go('plan','first72')">First 72 hours</button></div></div>`;
+  const t = SOS.find(x => x[0] === k) || SOS[0];
+  return `<button class="btn alt" style="margin-bottom:10px" onclick="sub.sos='';render()">‹ All emergencies</button>` + callBar()
+    + `<div class="card steps" style="border-top:6px solid ${t[3]}"><h2 style="font-size:21px">${t[1]}</h2>${SOS_STEPS[k]()}</div>`;
+}
+const R = () => S.settings.routes || {};
+const SH = () => S.settings.shutoffs || {};
+const SOS_STEPS = {
+ medical: () => `<p><b>Call 911 first</b> if anyone is badly hurt, not breathing, or confused. If 911 won't connect, keep trying and text 911.</p>
+ <h3>Heavy bleeding</h3><ol><li>Press hard, right on the wound, with both hands. Don't let up.</li><li>Deep wound: pack it tight with gauze or clean cloth, then keep pressing.</li><li>Arm or leg still bleeding: tourniquet 2–3 inches above the wound (not on a joint). Tighten until bleeding stops. Note the time.</li></ol>
+ <h3>Not breathing / no pulse (CPR)</h3><ol><li>Call 911, put the phone on speaker.</li><li>Push hard and fast in the center of the chest: about 2 inches deep, 100–120 a minute.</li><li>Don't stop until help arrives or they start breathing.</li></ol>
+ <h3>Carbon monoxide (headache, dizzy, sick, confused, sleepy)</h3><ol><li>Everyone outside to fresh air now, pets too.</li><li>Shut off the generator, heater or stove that caused it.</li><li>Call 911. Don't go back in until it's aired out.</li></ol>
+ <h3>Too cold (shivering hard, clumsy, slurred, confused)</h3><ol><li>Get them out of the cold and wind. Remove wet clothes.</li><li>Wrap in dry blankets or a sleeping bag, with insulation underneath them.</li><li>Warm sweet drinks only if fully awake. Handle gently. Call 911 if they stop shivering or get confused.</li></ol>
+ <p class="note">First-aid kit: ${esc(locOf('First-aid kit'))}. Trauma kit: ${esc(locOf('Trauma kit'))}.</p>`,
+ housefire: () => `<ol><li><b>Yell "FIRE" and get everyone out.</b> Don't stop for belongings.</li><li>Crawl low under smoke. Feel doors with the back of your hand. Hot? Use another way out.</li><li>Meet at the meeting spot: <b>${esc(R().meet || 'set one in Plan → Bug-out bags')}</b>. Count heads.</li><li><b>Call 911 from outside.</b> Never go back in.</li><li>If clothes catch fire: stop, drop, and roll.</li></ol>
+ <h3>Small fire, just started</h3><ol><li>Only if it's small and you have a clear way out: use the extinguisher. Pull pin, aim at the base, squeeze, sweep.</li><li>Grease or chimney fire: cover the pan with a lid; for a chimney fire close the stove damper and air controls, get out, call 911.</li></ol>`,
+ evac: () => `<ol><li><b>Leave now.</b> Everyone and pets into the vehicles.</li><li>Grab: bug-out bags, document pouch, cash, phone chargers, prescriptions (fridge too), laptops.</li><li>Close windows and doors; leave them unlocked. Outside lights on.</li><li>Take the route: <b>${esc(R().primary || 'primary route not set')}</b>. If blocked: <b>${esc(R().secondary || 'secondary not set')}</b>.</li><li>Go to: <b>${esc(R().dest || 'destination not set')}</b> (backup: ${esc(R().backup || 'county / Red Cross shelter')}).</li><li>Once safe, text the out-of-area contact: "OK + where."</li></ol>
+ <p class="note">Set routes and meeting places in Plan → Bug-out bags. Driving through smoke: headlights on, windows up, air on recirculate.</p>`,
+ power: () => `<ol><li>Headcount. Everyone gets a headlamp.</li><li>Check OTEC: text <b>outage</b> to 541-406-6980, or call 1-866-430-4265. Turn on the NOAA radio.</li><li>Fill tubs and jugs while the well pressure tank still has water.</li><li>Unplug electronics.</li><li>Text the out-of-area contact.</li></ol>
+ <h3>If it lasts more than a few hours</h3><ol><li>Generator <b>outside</b>, away from windows. Set the main breaker / interlock to GENERATOR first: ${esc(SH().interlock || 'see Home shutoffs')}.</li><li>Briggs in 1–2 hour blocks for the well, fridge and furnace. Hondas or the Bluetti for quiet hours.</li><li>Keep the fridge and freezer closed. Heat one warm room.</li><li>Battery CO alarms on. Never run anything that burns fuel indoors.</li></ol>
+ <button class="btn alt" onclick="go('plan','outage')">Full outage plan</button>`,
+ griddown: () => `<ol><li>Is it just us? Check NOAA radio, AM radio, Starlink, and a text to the out-of-area contact.</li><li>If La Grande and the region are dark with no restore time: <b>assume weeks</b>.</li><li>Bring the family home now, while roads and pumps work.</li><li>Within hour 12: one last trip only if quick: fuel cans, cash, prescriptions.</li><li>By hour 24: decide stay or go. Default here is <b>stay</b>.</li><li>Start rationing fuel and food today, not when it's low.</li><li>Days 1–3: meet the nearest neighbors; agree on radio channel and who checks on whom.</li></ol>
+ <button class="btn alt" onclick="go('plan','first72')">First 72 hours: full decisions</button>`,
+ winter: () => `<h3>At home</h3><ol><li>Pick one warm room (wood stove). Close off the rest; blankets over doorways.</li><li>Drip faucets; open sink cabinets.</li><li>Generator outside only; clear snow from its exhaust and air intake.</li><li>Keep the woodpile, chainsaw and fuel where you can reach them in deep snow.</li></ol>
+ <h3>Stuck in a vehicle</h3><ol><li><b>Stay with the vehicle.</b> It's shelter and easier to find.</li><li>Run the engine about 10 minutes an hour for heat. <b>Keep the tailpipe clear of snow</b> and crack a window (carbon monoxide).</li><li>Tie something bright to the antenna; dome light on at night while running.</li><li>Everyone in blankets or sleeping bags; move arms and legs to stay warm. Call 911 or use the GMRS/CB.</li></ol>`,
+ smoke: () => `<ol><li>Everyone indoors; windows and doors shut.</li><li>Set up the clean room: box fan + MERV-13 filter running, door closed.</li><li>N95s for anyone who must go outside. Cloth masks don't stop smoke.</li><li>Check air quality and fire maps: DEQ OregonAIR, wildfire.oregon.gov.</li><li>Have bags by the door. Smoke can mean a fire is near: be ready to evacuate.</li></ol>`,
+ shelter: () => `<ol><li><b>Get inside now</b>, to the middle of the house or a basement. Bring pets in.</li><li>Close and lock windows and doors. Turn off fans or HVAC that pull in outside air.</li><li>If you were outside: remove outer clothes, bag them, shower or wipe skin.</li><li><b>Stay inside at least 24 hours</b> unless officials say otherwise.</li><li>Eat sealed food; drink stored water.</li><li>Stay tuned: NOAA radio, AM/FM, county alerts. Don't drive to get the kids.</li><li>Potassium iodide only if officials say to.</li></ol>
+ <button class="btn alt" onclick="go('plan','radiation')">More on radiation</button>`,
+ quake: () => `<ol><li><b>Drop, cover, hold on</b> under a sturdy table, away from windows. Stay inside until shaking stops.</li><li>Check people for injuries (see Injury).</li><li>Smell propane or hear hissing? Get out, shut the tank valve if safe: ${esc(SH().propane || 'see Home shutoffs')}. No flames or switches.</li><li>Check the chimney, wood stove pipe and well equipment before using them.</li><li>Expect aftershocks. Text, don't call.</li></ol>`,
+};
+function locOf(word){ const s = live('supplies').find(x => x.name.includes(word)); return s && s.location ? s.location : 'not set (edit the item to add where it is)'; }
+function vShutoffs(){
+  const v = SH();
+  const f = (k, l, ph) => `<label>${l}</label><input value="${esc(v[k]||'')}" placeholder="${ph}" onchange="setShut('${k}',this.value)">`;
+  return `<div class="card"><h2>Home systems & shutoffs</h2><p class="note">Fill these in once, so anyone in the family (or a neighbor helping) can find them in the dark. They show up on the Emergency screens.</p>
+  ${f('main','Main electrical panel / main breaker','e.g. garage, left wall')}
+  ${f('interlock','Generator connection: how to switch to generator','e.g. main OFF, slide interlock, generator breaker ON, plug in L14-30 cord')}
+  ${f('well','Well pump breaker','e.g. panel slot 12–14 (240 V)')}
+  ${f('propane','Propane tank shutoff','e.g. valve under the tank lid, turn clockwise')}
+  ${f('water','Water shutoff (house side of pressure tank)','')}
+  ${f('stove','Wood stove: damper and air control','')}
+  ${f('extinguishers','Fire extinguishers are at','kitchen, shop, Tundra…')}
+  ${f('firstaid','First-aid and trauma kits are at','')}
+  ${f('bags','Bug-out bags and document pouch are at','')}
+  ${f('keys','Spare house and vehicle keys are at','')}</div>`;
+}
+function setShut(k, v){ S.settings.shutoffs = S.settings.shutoffs || {}; S.settings.shutoffs[k] = v; S.settings.updatedAt = now(); save(); }
 
 /* ---------- HOME ---------- */
 function vHome(){
@@ -592,9 +687,8 @@ function vHome(){
   const fuelLines = r.fuels.map(f => `<div class="m">${esc(f.name)}: <b>${fmt(f.have)} ${esc(f.unit)}</b>${f.perDayFuel ? ` · ~${fmt(f.have/f.perDayFuel)} days at ${f.perDayFuel} ${esc(f.unit)}/day` : ''}</div>`).join('') || '<div class="m">No fuel logged yet.</div>';
   return `
   <div class="card" style="background:var(--pine);color:#fff;border:0">
-    <div class="row"><div><div style="font-size:13px;opacity:.8">Power out? Fire? Start here.</div><div style="font-size:18px;font-weight:700">Emergency mode</div></div><span class="spacer"></span>
-    <button class="btn" style="background:var(--gold);border-color:var(--gold);color:#1d2420" onclick="go('plan','outage')">Outage</button>
-    <button class="btn red" onclick="go('plan','bugout')">Evacuate</button></div>
+    <button class="btn red" style="width:100%;font-size:19px;padding:14px" onclick="sub.sos='';go('sos')">EMERGENCY: what do I do?</button>
+    <div style="font-size:13px;opacity:.85;margin-top:8px;text-align:center">Power out · fire · injury · evacuate · winter storm · radiation</div>
   </div>
   <div class="grid">
     <div class="stat"><div class="k">Supplies vs. target</div><div class="v">${pctTxt}%</div><div class="bar"><i style="width:${pctTxt}%"></i></div></div>
@@ -730,10 +824,10 @@ async function openManual(id){
 }
 
 /* ---------- PLAN (guides, contacts, checklists, calculator) ---------- */
-const PLAN_TABS = [['first72','First 72 h'],['outage','Outage'],['bugout','Bug-out bags'],['calc','Food & water'],['contacts','Contacts'],['todo','Checklists'],['covid','COVID lessons'],['radiation','Radiation'],['smoke','Smoke & fire'],['radio','Radio & info'],['shop','Shopping list'],['ident','To identify'],['reading','Reading list']];
+const PLAN_TABS = [['shutoffs','Home shutoffs & locations'],['first72','First 72 h'],['outage','Outage'],['bugout','Bug-out bags'],['calc','Food & water'],['contacts','Contacts'],['todo','Checklists'],['covid','COVID lessons'],['radiation','Radiation'],['smoke','Smoke & fire'],['radio','Radio & info'],['shop','Shopping list'],['ident','To identify'],['reading','Reading list']];
 function vPlan(){
-  const p = sub.plan || 'first72';
-  return `<div class="card" style="padding:10px 14px"><label style="margin:0 0 4px">Section</label><select onchange="go('plan',this.value)">${PLAN_TABS.map(([k,l]) => `<option value="${k}" ${k===p?'selected':''}>${l}</option>`).join('')}</select></div>` + ({outage:gOutage,bugout:gBugout,calc:vCalc,contacts:vContacts,todo:vTodo,covid:gCovid,radiation:gRadiation,smoke:gSmoke,radio:gRadio,first72:gFirst72,reading:vReading,shop:vShop,ident:vIdent}[p])();
+  const p = sub.plan || 'shutoffs';
+  return `<div class="card" style="padding:10px 14px"><label style="margin:0 0 4px">Section</label><select onchange="go('plan',this.value)">${PLAN_TABS.map(([k,l]) => `<option value="${k}" ${k===p?'selected':''}>${l}</option>`).join('')}</select></div>` + ({outage:gOutage,bugout:gBugout,calc:vCalc,contacts:vContacts,todo:vTodo,covid:gCovid,radiation:gRadiation,smoke:gSmoke,radio:gRadio,first72:gFirst72,shutoffs:vShutoffs,reading:vReading,shop:vShop,ident:vIdent}[p])();
 }
 function checkList(items, small){
   return items.map(c => `<label class="check ${c.done?'done':''}" style="color:var(--ink);font-size:15px;margin:0"><input type="checkbox" ${c.done?'checked':''} onchange="toggleCheck('${c.id}',this.checked)"><span>${esc(c.text)}</span></label>`).join('') || (small ? '<div class="okbox">All done.</div>' : '');
@@ -784,6 +878,7 @@ function vReading(){
   const list = live('reading').filter(r => f === 'all' || r.status === f).sort((a,b) => a.order - b.order);
   const areas = [...new Set(list.map(r => r.area))];
   return `<div class="card"><h2>Reading list</h2><p class="note">Peer-reviewed or well-regarded sources by topic. Each one says what kind of source it is. Mark each <b>Keep</b> or <b>Skip</b> as you review. Tap <b>Save on device</b> to attach the PDF so it opens with no signal: open the link, Share → Save to Files, then attach it.</p>
+  <div class="row" style="margin:6px 0 10px"><button class="btn sm" onclick="saveKept()">Download all "Keep" PDFs to this phone</button></div><p class="note" id="keptmsg"></p>
   <div class="chips">${[['all','All'],['review','To review'],['keep','Keep'],['skip','Skip']].map(([k,l])=>`<span class="chip ${k===f?'on':''}" onclick="sub.rf='${k}';render()">${l} (${k==='all'?live('reading').length:live('reading').filter(r=>r.status===k).length})</span>`).join('')}</div></div>`
   + areas.map(a => `<div class="card"><h2>${esc(a)}</h2>${list.filter(r=>r.area===a).map(r => `<div class="item" style="align-items:flex-start"><div class="main">
     <div class="t"><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a></div>
@@ -795,6 +890,19 @@ function vReading(){
     <label class="btn alt sm" style="margin:0;color:var(--pine)">Save on device<input type="file" accept="application/pdf,image/*" hidden onchange="attachRead('${r.id}',this.files[0])"></label>
     <button class="btn alt sm" id="ropen-${r.id}" style="display:none" onclick="openRead('${r.id}')">Open saved</button></div></div></div>`).join('')}</div>`).join('')
   + `<button class="btn" onclick="addRead()">+ Add a source</button>`;
+}
+async function saveKept(){
+  const el = $('#keptmsg'); const kept = live('reading').filter(r => r.status === 'keep'); let ok = 0, manual = [];
+  if (!kept.length){ el.textContent = 'Mark sources Keep first.'; return; }
+  for (const r of kept){
+    if (await DB.get('files', 'read-' + r.id)){ ok++; continue; }
+    el.textContent = 'Downloading ' + r.title + '…';
+    try { const res = await fetch(r.url, { mode: 'cors' }); const ct = res.headers.get('content-type') || ''; if (!res.ok || !/pdf|octet/.test(ct)) throw 0;
+      const b = await res.blob(); await DB.put('files', 'read-' + r.id, b); r.fileName = (r.title.slice(0,60) + '.pdf').replace(/[\\/:*?"<>|]/g,''); r.dropboxPath = ''; upsert('reading', r); ok++;
+    } catch(_) { manual.push(r); }
+  }
+  render(); const m = $('#keptmsg');
+  if (m) m.innerHTML = `${ok} saved on this phone.` + (manual.length ? ` ${manual.length} sites don't allow direct download; open each, Share → Save to Files, then tap Save on device: ${manual.map(r => `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a>`).join(' · ')}` : '');
 }
 function setRead(id, v){ const r = S.reading[id]; r.status = v; upsert('reading', r); render(); }
 function noteRead(id){ const r = S.reading[id]; const n = prompt('Notes on this source', r.notes || ''); if (n === null) return; r.notes = n; upsert('reading', r); render(); }
