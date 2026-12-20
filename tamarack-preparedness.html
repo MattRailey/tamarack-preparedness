@@ -76,6 +76,7 @@ label{font-size:12px;color:var(--mut);display:block;margin:8px 0 3px}
 .sheet h2{margin:0 0 6px;font-size:18px}
 table.t{width:100%;border-collapse:collapse;font-size:14px}
 table.t td,table.t th{border-top:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+table.t td{white-space:pre-line}
 table.t th{font-size:12px;color:var(--mut);font-weight:600}
 details{border-top:1px solid var(--line);padding:8px 0}
 details:first-of-type{border-top:0}
@@ -112,7 +113,7 @@ summary{font-weight:600;cursor:pointer}
    Photos for Claude: /Railey Preparedness/photos/inbox/
    ===================================================================== */
 
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.1.0';
 const ZXING_URL = 'https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';
 const COLS = ['supplies','equipment','manuals','contacts','checks','people'];
 
@@ -176,7 +177,7 @@ const SEED_SUPPLIES = [
  ['Fuel','Diesel',20,'gal',{rotateMonths:12}],
  ['Fuel','Propane, 100 lb / large tank (heat & generator)',0,'gal',{notes:'Set to your tank size'}],
  ['Fuel','Fuel stabilizer',2,'bottles',{rotateMonths:24}],
- ['Power','Generator',1,'each',{notes:'Sized for well pump + furnace; see Equipment'}],
+ ['Power','Generators (Briggs 7500 wired in + Honda EU2000i pair)',3,'each',{id:'seed-s-generator',have:3,rev:2,notes:'See Equipment for specs and manuals'}],
  ['Power','12-gauge outdoor extension cords',4,'each',{}],
  ['Power','Battery power station + solar panel',1,'each',{}],
  ['Power','Vehicle inverter / 12V chargers',2,'each',{}],
@@ -226,26 +227,219 @@ const SEED_CONTACTS = [
 const SEED_CHECKS = {
  'Do this week': ['Both phones signed up for Union County Everbridge alerts','Wireless Emergency Alerts turned on in both phones','OTEC outage text number saved (541-406-6980)','Answer: well pump type/voltage, heat source, generator size, fuel on hand','Out-of-area contact and meeting places chosen; kids\' cards made','Battery CO alarm on every level'],
  'This month': ['70 gal water stored','Two weeks of food on the shelf','Headlamps, lanterns, batteries, NOAA radio, GMRS radios','First-aid kit topped up; early prescription refills','Bug-out bags packed (see Bug-out bags)'],
- 'Next 3 months': ['Generator sized for well pump + furnace','Electrician installs interlock or transfer switch','Off-grid heat + 2 weeks of fuel','Fuel storage and rotation schedule','Neighbor contact list','First aid / CPR class for both adults'],
+ 'Next 3 months': ['Generator sized for well pump + furnace (have: Briggs 7500 wired in; confirm it starts the well pump)','Confirm the house connection has an interlock or transfer switch, and label it','Off-grid heat + 2 weeks of fuel','Fuel storage and rotation schedule','Neighbor contact list','First aid / CPR class for both adults'],
  'Ongoing': ['Review this plan every 6 months (at the time changes)','Test generator under load monthly in winter','Evacuation drill with the kids before fire season','Rotate food, water, fuel (check Home → Due)','Consider a Technician ham license'],
 };
 const BAG_ADULT = ['3 days water (3 L in bag + filter bottle)','3 days food (2,000–2,500 kcal/day, no-cook)','Warm layer, hat, gloves, rain shell, wool socks','Sturdy shoes/boots','Headlamp + spare batteries','Power bank + cable','N95 masks (3) + work gloves','Meds for 7 days + glasses','Copy of ID + card with contacts and meeting places','Knife / multitool','Fire starter + lighter','Emergency bivy or mylar blanket','Small first-aid kit + tourniquet','Cash ($100 small bills)','Whistle','Map of Union County with routes marked'];
 const BAG_KID = ['Water bottle + 2 days snacks they like','Warm layer, hat, gloves, change of clothes','Headlamp','Card with parents\' numbers, out-of-area contact, meeting places','Comfort item + small game or book','Whistle','N95 or kid-size masks','Own meds (adult carries)'];
 const BAG_TRUCK = ['Full tank rule: never below half','Winter kit: blankets/sleeping bags, traction aids, tow strap, shovel','Jumper pack or cables','5 gal water + family snacks','Paper road map (Union, Baker, Umatilla, Wallowa)','GMRS radio + 12V charger','Fire extinguisher','First-aid kit','Chainsaw or bow saw for downed trees','Document pouch (grab from house)','Tire chains','Spare fuel can (empty unless evacuating)'];
+const SEED_EQUIPMENT = [
+{
+"id": "seed-e-honda-eu2000i",
+"name": "Honda EU2000i inverter generator",
+"make": "Honda",
+"model": "EU2000i",
+"fuel": "Gasoline (unleaded, ~1 gal tank)",
+"category": "Power",
+"specs": "2,000 W max / 1,600 W rated, 120 V (13.3 A)\nEngine: Honda GX100, 98.5 cc\nRun time per tank: ~4 hr at rated load, longer at light load (Eco-Throttle)\nOil: 13 oz (0.40 L), SAE 10W-30\nSpark plug: NGK CR5HSB, gap 0.024–0.028 in\nOutlets: 20 A 120 V duplex + 12 V DC\nParallels with the Companion for 3,200 W rated / 4,000 W max",
+"parts": "Spark plug NGK CR5HSB · 10W-30 oil (13 oz) · parallel cable",
+"url": "https://cdn.powerequipment.honda.com/pe/pdf/manuals/00X31Z396030.pdf",
+"notes": "Quiet and fuel-efficient: run this overnight for the fridge, freezer, lights, Starlink and charging. Can't run a 240 V well pump. Check the nameplate and enter the serial number.",
+"serial": "",
+"location": "",
+"serviceEveryMonths": 12,
+"lastService": "",
+"barcode": "",
+"log": [],
+"updatedAt": 2
+},
+{
+"id": "seed-e-honda-eu2000i-companion",
+"name": "Honda EU2000i Companion inverter generator",
+"make": "Honda",
+"model": "EU2000i Companion",
+"fuel": "Gasoline (~1 gal tank)",
+"category": "Power",
+"specs": "2,000 W max / 1,600 W rated, 120 V\nEngine: Honda GX100, 98.5 cc\nOutlets: 30 A 125 V locking (RV / parallel) + 20 A 125 V\nPaired with the EU2000i: 3,200 W rated / 4,000 W max (26.7 A rated)\nOil: 13 oz 10W-30 (same engine as the EU2000i; confirm in the manual)",
+"parts": "Same consumables as the EU2000i · parallel cable",
+"url": "https://www.manualslib.com/manual/453587/Honda-Eu2000i-Companion.html",
+"notes": "The 30 A outlet powers the travel trailer, or a pair runs in parallel. Check the nameplate and enter the serial number.",
+"serial": "",
+"location": "",
+"serviceEveryMonths": 12,
+"lastService": "",
+"barcode": "",
+"log": [],
+"updatedAt": 2
+},
+{
+"id": "seed-e-briggs-7500",
+"name": "Briggs & Stratton 7500 generator (wired to house)",
+"make": "Briggs & Stratton",
+"model": "7500 (enter model # from nameplate)",
+"fuel": "Gasoline",
+"category": "Power",
+"specs": "7,500 W class, 120/240 V. Running watts depend on the model: confirm on the nameplate.\nThe whole-house unit: runs the well pump (240 V), furnace and fridge through the house connection.",
+"parts": "Enter oil type, capacity, spark plug and air filter once the model # is known",
+"url": "",
+"notes": "Wired into the house. Before every use: main breaker or interlock set to GENERATOR so nothing backfeeds onto OTEC lines. Run it outside, well away from doors and windows. Send Claude a photo of the nameplate (model, type, code) to find the exact manual and specs.",
+"serial": "",
+"location": "",
+"serviceEveryMonths": 12,
+"lastService": "",
+"barcode": "",
+"log": [],
+"updatedAt": 2
+},
+{
+"id": "seed-e-well",
+"name": "Well + pressure tank",
+"make": "",
+"model": "Enter pump HP / voltage",
+"fuel": "Electric (needs the Briggs on a 240 V pump)",
+"category": "Water",
+"specs": "Record: pump HP, voltage (120/240), well depth, pressure switch setting (e.g. 40/60), tank size",
+"parts": "Pressure switch, tank air charge",
+"url": "",
+"notes": "During an outage, run the Briggs 1–2 hours at a time to refill the pressure tank and stored water. Locate and label the well breaker.",
+"serial": "",
+"location": "",
+"serviceEveryMonths": "",
+"lastService": "",
+"barcode": "",
+"log": [],
+"updatedAt": 2
+},
+{
+"id": "garage-v-tundra",
+"name": "Tundra",
+"make": "Toyota",
+"model": "2008 Tundra Limited 4x4",
+"serial": "5TFBV58138X058613",
+"location": "",
+"fuel": "Gasoline",
+"specs": "Engine: 5.7L V8\nTires: LT275/65R18 123/120S, load range E (10 ply)\nTire pressure: Door label: 30 psi front / 33 psi rear, but that is for the factory P275/55R20 tires\nAir filter: Toyota 17801-0S010 (Toyota's catalog also lists 17801-0P010 for the 5.7L)\nWipers: OEM blades: driver 85222-0C020, passenger 85212-0C020 (now 85222-0C030 / 85212-0C030). Lengths not confirmed yet.\nBulbs: Low beam H11 · High beam 9005 · Fog 9145 · Front turn / parking / DRL 4157NA · Front side marker 168 · Rear turn 3157A · Brake / tail / rear marker 3157K · Third brake, backup, cargo 921 · License plate, dome, map 168 · Vanity 7065\nBattery: Rated 710 CCA (Goss Motor test 2026-10-19: 677 CCA)\nFluids:\nEngine oil: SAE 0W-20 or 5W-20 (manual lists both) (7.4 qt with filter (a few sources say 7.9; check the dipstick after a fill))\nAutomatic transmission: Toyota Genuine ATF WS",
+"parts": "",
+"serviceEveryMonths": "",
+"lastService": "",
+"url": "",
+"notes": "Door label: built 02/2008 by Toyota Motor Manufacturing Texas. GVWR 7,100 lb; GAWR front 4,000 lb, rear 4,150 lb. Factory tires P275/55R20 on 20x8J rims. Paint / trim code 3Q3 / LD44. Transmission AB60F. Model code USK56L-CRTLKA.\nService schedule (from Tamarack Garage): Oil & filter: every 5,000 mi / 6 mo; Tire rotation: every 5,000 mi / 6 mo; Engine air filter: every 15,000 mi / 12 mo; Cabin air filter: every 15,000 mi / 12 mo; Brake inspection: every 15,000 mi / 12 mo; Coolant: every 100,000 mi / 60 mo; Wiper blades: every 12 mo; Battery test: every 12 mo\nImported from Tamarack Garage. Mileage and service history stay in the garage app.",
+"barcode": "",
+"log": [],
+"category": "Vehicle",
+"updatedAt": 2
+},
+{
+"id": "garage-v-van",
+"name": "Sienna",
+"make": "Toyota",
+"model": "2016 Sienna LE AWD",
+"serial": "5TDJK3DC9GS130158",
+"location": "",
+"fuel": "Gasoline",
+"specs": "Engine: 3.5L V6 2GR-FE (266 hp), 6-speed automatic U660F, AWD\nTires: P235/55R18 on 18x7J rims (door label; the manual also lists the run-flat P235/55RF18 99T)\nTire pressure: 35 psi front and rear (owner's manual, 18 in tires)\nAir filter: Toyota 17801-0P051 (replaces 17801-31131)\nOil filter: Toyota 04152-YZZA1 (cartridge element; replaces 04152-31090)\nCabin filter: Toyota 87139-07020 (replaces 87139-52040)\nFuel filter: In the tank, part of the fuel pump assembly: not a service item\nSpark plugs: Denso FK20HR11 iridium (Toyota 90919-01247), x6, gap 0.043 in (don't adjust)\nWipers: Driver 28 in · passenger 20 in · rear 16 in (Toyota 85222-08020 / 85212-0E050 / 85242-08020)\nBulbs: Low beam H11 (HID vans D4S) · High beam 9005 · Fog H11 · Front turn 7444NA (with LED DRL) or 3457NAK (without) · Front side marker W5W (with LED DRL) · Rear turn WY21W · Brake / tail 7443 · Tail W5W · Backup 921 · License plate W5W\nBattery: Group 24F\nFluids:\nEngine oil: SAE 0W-20 (ILSAC GF-5); 5W-20 only if 0W-20 isn't available (6.4 qt with filter (6.0 qt without))\nCoolant: Toyota Super Long Life Coolant (pink, premixed) (11.0 qt (11.7 qt with towing package))\nRear differential (AWD): Toyota Differential Gear Oil LT 75W-85 GL-5 (0.5 qt)\nBrake fluid: DOT 3 (FMVSS 116 / SAE J1703)\nTransmission: Toyota Genuine ATF WS (7.1 qt total, AWD (a drain and fill takes less))\nTransfer case: Toyota Differential Gear Oil LT 75W-85 GL-5 (0.8 qt)",
+"parts": "",
+"serviceEveryMonths": "",
+"lastService": "",
+"url": "",
+"notes": "Door label: built 01/2016 by Toyota Motor Manufacturing, Indiana. GVWR 2,715 kg (5,995 lb); GAWR front and rear 1,405 kg (3,100 lb). Model code GSL35L-PFTEKA. Paint / trim 040 / FC14 (040 = Super White). Transmission U660F. VIN check digit OK; NHTSA's decoder says 2GR-FKS, but the 2016 owner's manual says 2GR-FE (the FKS came with the 2017).\nService schedule (from Tamarack Garage): Oil & filter: every 5,000 mi / 6 mo; Tire rotation: every 5,000 mi; Engine air filter: every 15,000 mi / 12 mo; Cabin air filter: every 15,000 mi / 12 mo; Brake inspection: every 15,000 mi / 12 mo; Coolant: every 100,000 mi / 60 mo; Wiper blades: every 12 mo; Battery test: every 12 mo\nImported from Tamarack Garage. Mileage and service history stay in the garage app.",
+"barcode": "",
+"log": [],
+"category": "Vehicle",
+"updatedAt": 2
+},
+{
+"id": "garage-v-tlb",
+"name": "JD 110 TLB",
+"make": "John Deere",
+"model": "2005 110 TLB",
+"serial": "LV0110T411839",
+"location": "",
+"fuel": "Diesel",
+"specs": "",
+"parts": "",
+"serviceEveryMonths": "",
+"lastService": "",
+"url": "",
+"notes": "Service schedule (from Tamarack Garage): Engine oil & filter: every 250 hr / 12 mo; Grease pivots: every 10 hr; Engine air filter: every 12 mo; Coolant: every 24 mo\nImported from Tamarack Garage. Mileage and service history stay in the garage app.",
+"barcode": "",
+"log": [],
+"category": "Vehicle",
+"updatedAt": 2
+},
+{
+"id": "garage-v-atv",
+"name": "Polaris ATP",
+"make": "Polaris",
+"model": "2004 ATP 500 H.O.",
+"serial": "",
+"location": "",
+"fuel": "Gasoline",
+"specs": "",
+"parts": "",
+"serviceEveryMonths": "",
+"lastService": "",
+"url": "",
+"notes": "Service schedule (from Tamarack Garage): Oil & filter: every 100 hr / 12 mo; Front gearcase fluid: every 100 hr / 12 mo; Transmission fluid: every 100 hr / 12 mo\nImported from Tamarack Garage. Mileage and service history stay in the garage app.",
+"barcode": "",
+"log": [],
+"category": "Vehicle",
+"updatedAt": 2
+},
+{
+"id": "garage-muzpxicobh30q2",
+"name": "Mallard Travel Trailer",
+"make": "Fleetwood",
+"model": "1995 Mallard",
+"serial": "1EF1P2326S1563783",
+"location": "",
+"fuel": "",
+"specs": "Tires: ST205/75R15 load range B on 15 x 6.00 rims (factory size, from the ID plate)\nTire pressure: 35 psi cold (ID plate, for the factory ST205/75R15 B tires)",
+"parts": "",
+"serviceEveryMonths": "",
+"lastService": "",
+"url": "",
+"notes": "ID plate: built 08/1994 by Fleetwood Travel Trailers of CA, Inc. GVWR 5,500 lb; GAWR 2,695 lb per axle. Second tag: vehicle ID 63783. VIN decodes (NHTSA) as a 23 ft, two-axle camping / travel trailer.\nService schedule (from Tamarack Garage): Brake adjust + wheel nut torque: every 3 mo; Brake magnets, controller, suspension, wheels: every 6 mo; Wheel bearings repack + seals: every 12 mo; Brake linings, drums, lines, wiring: every 12 mo\nImported from Tamarack Garage. Mileage and service history stay in the garage app.",
+"barcode": "",
+"log": [],
+"category": "Vehicle",
+"updatedAt": 2
+},
+{
+"id": "garage-muzrx075gfcl3e",
+"name": "Big Bubba trailer",
+"make": "Big Bubba's Trailer Mfg.",
+"model": "2006",
+"serial": "",
+"location": "",
+"fuel": "",
+"specs": "Tires: Label: LT235/85R16 front / rear / spare. On it now: ST235/80R16 load range E (Trailer King RST)\nTire pressure: 80 psi cold (tire label; also the max on the ST235/80R16 E sidewall)",
+"parts": "",
+"serviceEveryMonths": "",
+"lastService": "",
+"url": "",
+"notes": "Tire and loading label: cargo should never exceed 11,609 lb (5,261 kg). Decal: Big Bubba's Trailer Mfg., Utah. The VIN on the label has one character torn off: 5F7UE?8296U006106 (? = 6th character).\nService schedule (from Tamarack Garage): Brake adjust + wheel nut torque: every 3 mo; Brake magnets, controller, suspension, wheels: every 6 mo; Wheel bearings repack + seals: every 12 mo; Brake linings, drums, lines, wiring: every 12 mo\nImported from Tamarack Garage. Mileage and service history stay in the garage app.",
+"barcode": "",
+"log": [],
+"category": "Vehicle",
+"updatedAt": 2
+}
+];
 const SEED_PEOPLE = [['Matt','adult','M'],['Sarah','adult','F'],['Kid 1','child',''],['Kid 2','child',''],['Kid 3','child','']];
 
 function seedState(){
   const t = 1; // very old timestamp: any real edit always wins over a seed
   const s = { supplies:{}, equipment:{}, manuals:{}, contacts:{}, checks:{}, people:{}, settings:{household:5} };
   for (const [cat,name,need,unit,x] of SEED_SUPPLIES){
-    const id = 'seed-s-' + slug(name);
-    s.supplies[id] = { id, category:cat, name, have:0, need, unit, location:'', expires:'', rotateMonths:x.rotateMonths||'', lastRotated:'', kcal:x.kcal||'', perDayFuel:x.perDayFuel||'', perDay:x.perDay||'', notes:x.notes||'', barcode:'', updatedAt:t };
+    const id = x.id || ('seed-s-' + slug(name));
+    s.supplies[id] = { id, category:cat, name, have:x.have||0, need, unit, location:'', expires:'', rotateMonths:x.rotateMonths||'', lastRotated:'', kcal:x.kcal||'', perDayFuel:x.perDayFuel||'', perDay:x.perDay||'', notes:x.notes||'', barcode:'', updatedAt:x.rev||t };
   }
   SEED_CONTACTS.forEach(([group,role,phone,notes]) => { const id='seed-c-'+slug(role); s.contacts[id]={id,group,role,name:'',phone,notes,updatedAt:t}; });
   let n = 0;
   for (const [group, items] of Object.entries(SEED_CHECKS)) for (const text of items){ const id='seed-k-'+slug(group+'-'+text); s.checks[id]={id,group,text,done:false,order:n++,updatedAt:t}; }
   const bags = {'Bug-out bag: Matt':BAG_ADULT,'Bug-out bag: Sarah':BAG_ADULT,'Bug-out bag: Kid 1':BAG_KID,'Bug-out bag: Kid 2':BAG_KID,'Bug-out bag: Kid 3':BAG_KID,'Vehicle bag: Tundra':BAG_TRUCK};
   for (const [group, items] of Object.entries(bags)) for (const text of items){ const id='seed-k-'+slug(group+'-'+text); s.checks[id]={id,group,text,done:false,order:n++,bag:true,updatedAt:t}; }
+  for (const e of SEED_EQUIPMENT) s.equipment[e.id] = JSON.parse(JSON.stringify(e));
   SEED_PEOPLE.forEach(([name,kind,sex],i) => { const id='seed-p-'+(i+1); s.people[id]={id,name,kind,sex,age:'',weight:'',height:'',activity:'moderate',updatedAt:t}; });
   return s;
 }
@@ -259,7 +453,7 @@ async function load(){
   if (!S){ S = seedState(); await save(false); }
   // add any seed records introduced in later versions (never overwrites)
   const seed = seedState();
-  for (const c of COLS) { S[c] = S[c] || {}; for (const [id, r] of Object.entries(seed[c] || {})) if (!S[c][id]) S[c][id] = r; }
+  for (const c of COLS) { S[c] = S[c] || {}; for (const [id, r] of Object.entries(seed[c] || {})) if (!S[c][id] || ((S[c][id].updatedAt||0) < (r.updatedAt||0) && (S[c][id].updatedAt||0) < 1e6)) S[c][id] = r; }
   S.settings = Object.assign({household:5}, S.settings || {});
   settings = JSON.parse(localStorage.getItem('prep-device') || '{}');
   settings.folder = settings.folder || '/Railey Preparedness';
@@ -403,13 +597,14 @@ function markRotated(id){ const s = S.supplies[id]; s.lastRotated = ymd(); upser
 
 /* ---------- EQUIPMENT + MANUALS ---------- */
 function vEquipment(){
-  const eq = live('equipment').sort((a,b)=>a.name.localeCompare(b.name));
+  const order = ['Power','Water','Heat','Comms','Tools','Vehicle'];
+  const eq = live('equipment').sort((a,b)=>(order.indexOf(a.category||'Tools')-order.indexOf(b.category||'Tools')) || a.name.localeCompare(b.name));
   return `<div class="row" style="margin-bottom:10px"><div class="note" style="flex:1">Generators, stoves, radios, saws, pumps, vehicles — each with its manual and service log. Manuals are stored on this device so they open with no internet.</div>
   <button class="btn" onclick="editEquip()">+ Add</button></div>
   <div class="card">${eq.map(e => {
     const mans = live('manuals').filter(m => m.equipmentId === e.id);
     const due = e.serviceEveryMonths && e.lastService ? daysUntil(addMonths(e.lastService, e.serviceEveryMonths)) : null;
-    return `<div class="item" onclick="showEquip('${e.id}')"><div class="main"><div class="t">${esc(e.name)}</div><div class="m">${esc([e.make,e.model].filter(Boolean).join(' '))}${e.location?' · '+esc(e.location):''}</div>
+    return `<div class="item" onclick="showEquip('${e.id}')"><div class="main"><div class="t">${esc(e.name)} <span class="tag">${esc(e.category||'Tools')}</span></div><div class="m">${esc([e.make,e.model].filter(Boolean).join(' '))}${e.location?' · '+esc(e.location):''}</div>
     <div class="m">${mans.length ? `<span class="tag ok">${mans.length} manual${mans.length>1?'s':''}</span>` : '<span class="tag">no manual</span>'}${due!==null ? `<span class="tag ${due<0?'bad':due<=30?'warn':'ok'}">service ${due<0?'overdue':'in '+due+' d'}</span>`:''}</div></div><span>›</span></div>`;
   }).join('') || '<div class="note">No equipment yet. Add the generator first, or send Claude a photo of each nameplate (More → Photos for Claude) and it will fill these in and find the manuals.</div>'}</div>
   <div class="card"><h2>All manuals</h2>${live('manuals').map(manualRow).join('') || '<div class="note">None yet.</div>'}</div>`;
@@ -424,7 +619,7 @@ function showEquip(id){
   const e = S.equipment[id]; const mans = live('manuals').filter(m => m.equipmentId === id);
   const log = (e.log || []).slice().sort((a,b)=>b.date.localeCompare(a.date));
   sheet(`<h2>${esc(e.name)}</h2><div class="note">${esc([e.make,e.model,e.serial && 'S/N '+e.serial].filter(Boolean).join(' · '))}</div>
-  <table class="t" style="margin-top:8px">${[['Location',e.location],['Fuel',e.fuel],['Specs',e.specs],['Parts / filters',e.parts],['Service every',e.serviceEveryMonths && e.serviceEveryMonths+' months'],['Last service',e.lastService],['Online manual',e.url && `<a href="${esc(e.url)}" target="_blank" rel="noopener">link</a>`],['Notes',e.notes]].filter(r=>r[1]).map(([k,v])=>`<tr><th>${k}</th><td>${k==='Online manual'?v:esc(v)}</td></tr>`).join('')}</table>
+  <table class="t" style="margin-top:8px">${[['Location',e.location],['Fuel',e.fuel],['Specs',e.specs],['Parts / filters',e.parts],['Service every',e.serviceEveryMonths && e.serviceEveryMonths+' months'],['Last service',e.lastService],['Online manual',e.url && `<a href="${esc(e.url)}" target="_blank" rel="noopener">open (needs internet)</a><div class="note">To keep it offline: open it, Share → Save to Files, then "Add PDF/photo" below.</div>`],['Notes',e.notes]].filter(r=>r[1]).map(([k,v])=>`<tr><th>${k}</th><td>${k==='Online manual'?v:esc(v)}</td></tr>`).join('')}</table>
   <h3>Manuals</h3>${mans.map(manualRow).join('') || '<div class="note">No manual on file.</div>'}
   <div class="row" style="margin:8px 0"><label class="btn alt sm" style="margin:0;color:var(--pine)">Add PDF/photo<input type="file" accept="application/pdf,image/*" hidden onchange="addManual('${id}', this.files[0])"></label></div>
   <h3>Service log</h3>
@@ -437,6 +632,7 @@ function editEquip(id){
   const e = id ? { ...S.equipment[id] } : { id: uid(), name:'', make:'', model:'', serial:'', location:'', fuel:'', specs:'', parts:'', serviceEveryMonths:'', lastService:'', url:'', notes:'', barcode:'', log:[] };
   sheet(`<h2>${id?'Edit':'Add'} equipment</h2>
   <label>Name</label><input id="f-name" value="${esc(e.name)}" placeholder="e.g. Generator">
+  <label>Type</label><select id="f-category">${['Power','Water','Heat','Comms','Tools','Vehicle'].map(c=>`<option ${c===(e.category||'Tools')?'selected':''}>${c}</option>`).join('')}</select>
   <div class="two"><div><label>Make</label><input id="f-make" value="${esc(e.make)}"></div><div><label>Model</label><input id="f-model" value="${esc(e.model)}"></div></div>
   <div class="two"><div><label>Serial #</label><input id="f-serial" value="${esc(e.serial)}"></div><div><label>Location</label><input id="f-location" value="${esc(e.location)}"></div></div>
   <div class="two"><div><label>Fuel</label><input id="f-fuel" value="${esc(e.fuel)}" placeholder="Gas / diesel / propane / battery"></div><div><label>Barcode</label><input id="f-barcode" value="${esc(e.barcode)}"></div></div>
@@ -449,7 +645,7 @@ function editEquip(id){
   ${id?`<button class="btn red sm" onclick="if(confirm('Delete this equipment?')){remove('equipment','${id}');closeSheet();render()}">Delete</button>`:''}</div>`);
   window._editing = e;
 }
-function saveEquip(){ const e = readForm(window._editing, ['name','make','model','serial','location','fuel','barcode','specs','parts','serviceEveryMonths','lastService','url','notes']); if (!e.name) return toast('Give it a name'); upsert('equipment', e); closeSheet(); render(); toast('Saved'); }
+function saveEquip(){ const e = readForm(window._editing, ['name','category','make','model','serial','location','fuel','barcode','specs','parts','serviceEveryMonths','lastService','url','notes']); if (!e.name) return toast('Give it a name'); upsert('equipment', e); closeSheet(); render(); toast('Saved'); }
 function addLog(id){ const t = $('#logtxt').value.trim(); if (!t) return; const e = S.equipment[id]; e.log = (e.log||[]).concat({ date: ymd(), text: t }); e.lastService = ymd(); upsert('equipment', e); showEquip(id); }
 async function addManual(eqId, file){
   if (!file) return;
@@ -493,8 +689,12 @@ function gOutage(){ return `<div class="card guide">
 <li>Fill tubs and every jug while the well pressure tank still has water.</li>
 <li>Unplug electronics (surge when power returns).</li>
 <li>Text the out-of-area contact.</li></ol>
+<h3>Our generators</h3><ul>
+<li><b>Briggs & Stratton 7500 (wired to the house):</b> the only one that runs the well pump. Run it in 1–2 hour blocks to refill the pressure tank and stored water and cycle the fridge and freezer, plus the furnace if it needs power. First set the main breaker or interlock to GENERATOR.</li>
+<li><b>Honda EU2000i + Companion:</b> quiet and use little fuel. They take the long hours: overnight fridge and freezer, lights, Starlink, phones, laptop. Paired with the parallel cable they make 3,200 W rated. The Companion's 30 A outlet can run the travel trailer.</li>
+<li>Gas use is roughly 1 gal every 4 hr for a Honda at full load, and a lot more for the Briggs. Set your real numbers on the Gasoline supply, and Home will show days of fuel left.</li></ul>
 <h3>First 24 hours</h3><ol>
-<li>Generator outside, away from windows. Run well pump, fridge, furnace in blocks (pump 1–2 hr to refill, fridge 1 hr on / 3 off).</li>
+<li>Generator outside, away from windows. Run the Briggs for the well pump, fridge and furnace in blocks; the Hondas carry the quiet hours.</li>
 <li>Start heat in the warm room. Check CO alarms.</li>
 <li>Count fuel, water, food (this app). Set a daily ration.</li>
 <li>Check on neighbors, especially anyone older or alone.</li>
