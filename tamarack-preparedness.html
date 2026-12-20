@@ -797,7 +797,7 @@ function vShop(){
   const f = allCats.includes(sub.shopCat) ? sub.shopCat : 'All';
   const items = f === 'All' ? all : all.filter(s => s.category === f);
   const cats = [...new Set(items.map(s=>s.category))];
-  return `<div class="chips">${['All',...allCats].map(c => `<span class="chip ${c===f?'on':''}" onclick="sub.shopCat='${esc(c)}';render()">${esc(c)} (${c==='All'?all.length:all.filter(s=>s.category===c).length})</span>`).join('')}</div>
+  return `<div class="card" style="padding:10px 14px"><label style="margin:0 0 4px">Category</label><select onchange="sub.shopCat=this.value;render()">${['All',...allCats].map(c => `<option value="${esc(c)}" ${c===f?'selected':''}>${c==='All'?'All categories':esc(c)} (${c==='All'?all.length:all.filter(s=>s.category===c).length})</option>`).join('')}</select></div>
   <div class="card"><h2>Shopping list${f==='All'?'':': '+esc(f)} (${items.length})</h2><p class="note">Everything below target that can be bought. Each link opens an Amazon search. Items marked <span class="tag warn">ID first</span> need a model number first, so the part fits. The list updates as counts go up.</p>
   <div class="row"><button class="btn sm" onclick="copyShop()">Copy ${f==='All'?'list':esc(f)}</button></div></div>`
   + cats.map(c => `<div class="card"><h2>${esc(c)}</h2>${items.filter(s=>s.category===c).map(s => `<div class="item"><div class="main"><div class="t"><a href="${amzUrl(s.amazon)}" target="_blank" rel="noopener">${esc(s.name)}</a></div>
