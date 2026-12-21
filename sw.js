@@ -1,6 +1,6 @@
 // Tamarack Preparedness service worker: keeps the whole app available offline.
 // Bump VERSION whenever any app file changes so devices pick up the new copy.
-const VERSION = 'prep-v25';
+const VERSION = 'prep-v26';
 const ZXING = 'https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';
 const SHELL = [
   './',
@@ -10,6 +10,8 @@ const SHELL = [
   './icon-180.png',
   './icon-192.png',
   './icon-512.png',
+  './lib/jspdf.umd.min.js',
+  './lib/jspdf.plugin.autotable.min.js',
 ];
 
 self.addEventListener('install', e => {

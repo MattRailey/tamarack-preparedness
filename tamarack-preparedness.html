@@ -1101,6 +1101,7 @@ function foodPlan(){
   return { useHave, h, days, target, have, gap, haveDays: h.kcal ? have/h.kcal : 0, rows, kcalAdd, cost, food };
 }
 function vFoodPlan(){
+  loadPdfLib().catch(()=>{});
   const P = foodPlan(), d = P.days, r = readiness();
   const pct = Math.min(100, Math.round(P.have / P.target * 100));
   return `<div class="card"><h2>Food plan</h2>
@@ -1119,13 +1120,54 @@ function vFoodPlan(){
   <tr><th>Total</th><th>${Math.round(P.kcalAdd).toLocaleString()} kcal</th><th>~$${P.cost.toFixed(0)}</th></tr></table>
   <p class="note">The same balanced mix as the Church store order (grains, beans, milk, sugar, vegetables, fruit, oil, salt), scaled to the gap. Prices: Church Home Storage Center 2026; oil and salt are grocery items.</p>
   <button class="btn" onclick="planToShop()">Put this on the shopping list</button>` : ''}
-  <div class="row" style="margin-top:10px"><button class="btn alt" onclick="printFoodPlan()">Export summary (PDF)</button></div>
+  <div class="row" style="margin-top:10px"><button class="btn alt" onclick="exportFoodPDF()">Export summary (PDF)</button></div>
   <p class="note" style="margin-top:8px">Water: ${fmt(r.waterDays)} days stored (${fmt(r.water)} gal); we rely on the well and generator. ${P.h.ppl.length} people need about ${Math.ceil(P.h.water*d)} gal for ${d} days.</p></div>`;
 }
 function planToShop(){
   const P = foodPlan();
   for (const x of P.rows){ x.s.need = (Number(x.s.have)||0) + x.buy; upsert('supplies', x.s); }
   toast(`Shopping list set for ${P.days} days`); render();
+}
+let pdfLibP = null;
+function loadPdfLib(){
+  if (window.jspdf && window.jspdf.jsPDF && window.jspdf.jsPDF.API.autoTable) return Promise.resolve();
+  if (pdfLibP) return pdfLibP;
+  const add = src => new Promise((res, rej) => { const el = document.createElement('script'); el.src = src; el.onload = res; el.onerror = () => { pdfLibP = null; rej(new Error('load')); }; document.head.appendChild(el); });
+  pdfLibP = add('lib/jspdf.umd.min.js').then(() => add('lib/jspdf.plugin.autotable.min.js'));
+  return pdfLibP;
+}
+function foodPlanPDF(){
+  const P = foodPlan(), t = herdTotals(), hd = herd().days;
+  const { jsPDF } = window.jspdf; const doc = new jsPDF({ unit:'pt', format:'letter' });
+  const W = doc.internal.pageSize.getWidth(); let y = 48;
+  const clean = x => String(x).replace(/[–—]/g,'-').replace(/[^\x20-\x7E]/g,'');
+  doc.setFont('helvetica','bold'); doc.setFontSize(18); doc.text('Railey Family Food Plan', 40, y); y += 18;
+  doc.setFont('helvetica','normal'); doc.setFontSize(10);
+  doc.text(clean(`${ymd()}  |  Goal: ${P.days} days for ${P.h.ppl.length} people (${P.h.kcal.toLocaleString()} kcal/day${S.settings.coldMode?', winter +15%':''})`), 40, y); y += 12;
+  const tbl = (title, head, body) => { doc.setFont('helvetica','bold'); doc.setFontSize(12); doc.text(title, 40, y + 16);
+    doc.autoTable({ startY: y + 22, head: [head.map(clean)], showHead: head.join('') ? 'everyPage' : 'never', body: body.map(r => r.map(clean)), margin:{ left:40, right:40 }, styles:{ fontSize:9, cellPadding:3 }, headStyles:{ fillColor:[47,79,62] } });
+    y = doc.lastAutoTable.finalY + 6; };
+  tbl('Summary', ['',''], [
+    ['We have', `${Math.round(P.have).toLocaleString()} kcal = ${Math.floor(P.haveDays)} days`],
+    ['Goal', `${Math.round(P.target).toLocaleString()} kcal = ${P.days} days`],
+    ['Plan', P.useHave ? 'Counts food we already have' : 'New food only (covers the goal by itself)'],
+    [P.useHave ? 'Short' : 'To buy', P.gap ? `${Math.round(P.gap).toLocaleString()} kcal (about ${Math.ceil(P.gap/P.h.kcal)} days)` : 'None: goal met'],
+    ...(P.rows.length ? [['Cost', `about $${P.cost.toFixed(0)} (oil and salt extra)`]] : []) ]);
+  tbl('People', ['Person','kcal/day','Water gal/day'], P.h.ppl.map(x => [x.p.name, x.kcal.toLocaleString(), fmt(x.water)]));
+  if (P.rows.length) tbl('To buy', ['Item','Qty','kcal','Cost','Where'], P.rows.map(x => [x.s.name, `${x.buy} ${x.s.unit}`, Math.round(x.kcal).toLocaleString(), x.cost ? '$'+x.cost.toFixed(2) : '', x.s.buyUrl ? 'Church Home Storage Center' : 'Grocery']));
+  const food = P.food.filter(s => Number(s.have) > 0);
+  if (food.length) tbl('Food on hand', ['Item','Have','kcal'], food.map(s => [s.name, `${fmt(s.have)} ${s.unit}`, Math.round(s.have*s.kcal).toLocaleString()]));
+  tbl(`Animals (${hd} days)`, ['Need','Per day',`${hd} days`], [['Water', `${fmt(t.water)} gal`, `${Math.round(t.water*hd)} gal`], ...Object.entries(FEEDS).filter(([f]) => t[f] > 0).map(([f,[n,size,unit]]) => [n, `${fmt(t[f])} lb`, `${Math.round(t[f]*hd)} lb (${Math.ceil(t[f]*hd/size)} ${unit}s)`])]);
+  doc.setFontSize(9); doc.text('Store food dry and below 75 F. Rotate the oldest into everyday meals. Prices: Church Home Storage Center 2026 list.', 40, Math.min(y + 14, doc.internal.pageSize.getHeight() - 30));
+  return doc.output('blob');
+}
+async function exportFoodPDF(){
+  try { await loadPdfLib(); } catch(_) { toast('PDF tool not loaded yet: open the app once with signal'); return; }
+  const blob = foodPlanPDF(); const name = `Railey Food Plan ${ymd()}.pdf`;
+  const file = new File([blob], name, { type:'application/pdf' });
+  try { if (navigator.canShare && navigator.canShare({ files:[file] })) { await navigator.share({ files:[file], title:'Railey Food Plan' }); return; } } catch(e){ if (e && e.name === 'AbortError') return; }
+  const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => window.open(url, '_blank'), 300); setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 function printFoodPlan(){
   const P = foodPlan(), t = herdTotals(), hd = herd().days;
