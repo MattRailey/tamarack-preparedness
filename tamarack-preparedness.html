@@ -207,12 +207,14 @@ const SEED_SUPPLIES = [
  ['Meat','Food dehydrator (runs on generator or Bluetti)',1,'each',{rev:14,amazon:'food dehydrator 9 tray stainless',notes:'For jerky. Check wattage: most are 500–1,000 W.'}],
  ['Meat','Large coolers (100+ qt)',2,'each',{rev:14,amazon:'100 quart cooler',notes:'Winter: frozen meat outside in coolers stays frozen. Keep animals out.'}],
  ['Meat','Canning salt + curing salt #1 (Prague powder)',1,'set',{rev:14,amazon:'Prague powder #1 curing salt',notes:'Only for tested recipes (bacon, corned beef). Cured meat still needs cooking.'}],
- ['Animals','Goat hay, ~65 lb bales (3 goats, 3 months)',14,'bales',{id:'seed-s-hay-and-feed-for-all-animals-target-3-months',rev:15,amazon:'alfalfa hay cubes goats',notes:'About 3–4 lb hay per goat per day (~900 lb for 3 months). Local hay; store dry, off the ground. Keeps about a year.'}],
- ['Animals','Pig feed, 50 lb bags (2 pigs, 3 months)',22,'bags',{rev:15,amazon:'pig grower feed 50 lb',notes:'About 5–7 lb per pig per day for grown pigs (~1,100 lb). Feed store (Grain Growers / farm store). Bagged feed keeps 3–6 months: rotate.'}],
- ['Animals','Poultry feed, 50 lb bags (8 chickens + 8 ducks, 3 months)',9,'bags',{rev:15,amazon:'all flock poultry feed 50 lb',notes:'Chickens ~¼ lb/day each, ducks ~⅓ lb/day each (~430 lb). An all-flock or waterfowl feed works for both; add brewer\'s yeast for the ducks (niacin) if using chicken feed. Oyster shell for layers.'}],
+ ['Animals','Hay, ~65 lb bales (goats + KuneKune pigs)',27,'bales',{id:'seed-s-hay-and-feed-for-all-animals-target-3-months',rev:16,amazon:'alfalfa hay cubes goats',notes:'Set by the animal calculator (Plan → Farm animals). Goats ~3% of body weight a day; KuneKunes eat free-choice grass hay in winter. Store dry, off the ground; keeps about a year.'}],
+ ['Animals','KuneKune pig pellets, 50 lb bags (12–16% protein)',9,'bags',{id:'seed-s-feed-pig',rev:16,amazon:'pig grower feed 50 lb',notes:'Set by the animal calculator. About 1–1.5 kg (2–3 lb) per adult per day with some pasture (NZ Kunekune Association); more in hard cold. Bagged feed keeps 3–6 months: rotate.'}],
+ ['Animals','Poultry feed, 50 lb bags (chickens + ducks)',9,'bags',{id:'seed-s-feed-poultry',rev:16,amazon:'all flock poultry feed 50 lb',notes:'Set by the animal calculator. All-flock or waterfowl feed works for both; add brewer\'s yeast for ducks (niacin) if using chicken feed. Oyster shell for layers.'}],
  ['Animals','Goat loose minerals (goat-specific, with copper) + baking soda',1,'set',{rev:15,amazon:'goat loose minerals',notes:'Not sheep minerals: goats need copper.'}],
- ['Animals','Dog food, 40 lb bags (2 dogs, 3 months)',5,'bags',{rev:15,amazon:'dry dog food 40 lb',notes:'About 1 lb dry food per day for two medium dogs (~180 lb). Adjust for their size.'}],
- ['Animals','Cat food, 16 lb bags (4 cats, 3 months) + litter',3,'bags',{rev:15,amazon:'dry cat food 16 lb',notes:'About ½ lb dry food per day for four cats (~45 lb). Plus ~4 boxes (40 lb) of litter; shredded paper or sawdust works in a pinch.'}],
+ ['Animals','Dog food, 40 lb bags',5,'bags',{id:'seed-s-feed-dog',rev:16,amazon:'dry dog food 40 lb',notes:'Set by the animal calculator (about 1 lb a day per medium dog; adjust for size).'}],
+ ['Animals','Cat food, 16 lb bags',3,'bags',{id:'seed-s-feed-cat',rev:16,amazon:'dry cat food 16 lb',notes:'Set by the animal calculator (about 2 oz a day per cat).'}],
+ ['Animals','Cat litter, 40 lb',4,'bags',{id:'seed-s-feed-litter',rev:16,amazon:'clumping cat litter 40 lb',notes:'Set by the animal calculator. Sawdust, shredded paper or wood pellets work in a pinch.'}],
+ ['Animals','Grain for milking goats (16% dairy ration), 50 lb bags',0,'bags',{id:'seed-s-feed-goatgrain',rev:16,amazon:'dairy goat feed 50 lb',notes:'Set by the animal calculator: about 1 lb per 3 lb of milk.'}],
  ['Animals','Turtle food + backup heat for the tank',1,'set',{rev:15,amazon:'turtle food pellets aquarium heater',identify:'What kind of turtle (sets heat and water temperature needs)',notes:'Heaters, lamps and filters need power: run them on the Bluetti.'}],
  ['Animals','Pet carriers (4 cats) + leashes, collars with ID tags, 2 weeks of pet meds',1,'set',{rev:15,amazon:'cat carrier',notes:'For evacuation. Photos of each pet in the document pouch.'}],
  ['Animals','Rodent-proof feed storage: metal cans with lids',8,'each',{rev:15,amazon:'metal trash can 31 gallon with lid',notes:'One 50 lb bag per can.'}],
@@ -711,7 +713,7 @@ const SOS_STEPS = {
  <button class="btn alt" onclick="go('plan','radiation')">More on radiation</button>`,
  freezer: () => `<ol><li><b>Keep the doors shut.</b> A full freezer holds about 48 hours closed, a half-full one about 24.</li><li>Put a thermometer in each freezer. Food is safe to refreeze or cook while it still has ice crystals or reads <b>40°F or below</b>.</li><li>Run the freezers on the generator <b>2–3 hours, twice a day</b>, one start at a time. Keep them shut in between.</li><li>Below freezing outside? Move meat into coolers outdoors in the shade, latched against animals. It stays frozen.</li><li>Power out more than 2 days with no fuel to spare: start <b>canning</b> the most valuable meat, then <b>jerky</b>, then cook big meals and share.</li><li>Anything above 40°F for over 2 hours: throw it out. Never taste to check.</li></ol>
  <button class="btn alt" onclick="go('plan','freezer')">Full plan: saving the meat</button>`,
- animals: () => `<ol><li><b>Water first.</b> The animals need about 25 gal a day and the well pump needs power. Run the Briggs to fill stock tanks and buckets, and run any tank de-icer on it. Ducks need a bucket deep enough to dunk their heads.</li><li>Check every animal twice a day: water not frozen, feed out, shelter out of the wind.</li><li>Extra hay in cold snaps: digesting hay is what keeps animals warm.</li><li>Close up barns and coops at night but leave ventilation.</li><li>Turtle: run its heater and lamp on the Bluetti.</li><li>Long outage: butcher the pigs first while it's cold (they eat the most). Keep the layers and goats.</li><li>Evacuating: dogs, cats and turtle come with us. Livestock go into the biggest open area with water; don't lock them in a barn.</li></ol>
+ animals: () => `<ol><li><b>Water first.</b> The animals need about 15–25 gal a day (see the calculator) and the well pump needs power. Run the Briggs to fill stock tanks and buckets, and run any tank de-icer on it. Ducks need a bucket deep enough to dunk their heads.</li><li>Check every animal twice a day: water not frozen, feed out, shelter out of the wind.</li><li>Extra hay in cold snaps: digesting hay is what keeps animals warm.</li><li>Close up barns and coops at night but leave ventilation.</li><li>Turtle: run its heater and lamp on the Bluetti.</li><li>Long outage: keep the milking goats and the laying birds; extra birds and pigs are meat, best butchered in the cold.</li><li>Evacuating: dogs, cats and turtle come with us. Livestock go into the biggest open area with water; don't lock them in a barn.</li></ol>
  <button class="btn alt" onclick="go('plan','animals')">Full animal plan</button>`,
  quake: () => `<ol><li><b>Drop, cover, hold on</b> under a sturdy table, away from windows. Stay inside until shaking stops.</li><li>Check people for injuries (see Injury).</li><li>Smell propane or hear hissing? Get out, shut the tank valve if safe: ${esc(SH().propane || 'see Home shutoffs')}. No flames or switches.</li><li>Check the chimney, wood stove pipe and well equipment before using them.</li><li>Expect aftershocks. Text, don't call.</li></ol>`,
 };
@@ -1169,22 +1171,54 @@ function gFreezer(){ return `<div class="card guide"><h2>If we can't keep the fr
 <h3>What to save first</h3><ol><li>The most meat per jar and effort: roasts, steaks, stew meat, ground meat.</li><li>Then poultry and game.</li><li>Last: bones (broth), fat, organ meat, small bags.</li></ol>
 <p><b>Throw out</b> anything above 40°F for more than 2 hours, and anything slimy or off-smelling. Never taste to check.</p>
 <p class="note">Practice now: can one load of meat this winter, so the first time isn't in an emergency.</p></div>`; }
-function gAnimals(){ return `<div class="card guide"><h2>Our animals in an outage</h2>
-<p class="note">3 goats, 2 pigs, ~8 ducks, ~8 chickens, 2 dogs, 4 cats, 1 turtle. Amounts are planning estimates; adjust to the animals' size.</p>
-<table class="tbl"><tr><th>Animal</th><th>Water/day</th><th>Feed/day</th><th>3 months</th></tr>
-<tr><td>3 goats</td><td>3–9 gal</td><td>~10 lb hay</td><td>~900 lb (14 bales)</td></tr>
-<tr><td>2 pigs</td><td>4–10 gal</td><td>~12 lb feed</td><td>~1,100 lb (22 bags)</td></tr>
-<tr><td>8 ducks</td><td>4–8 gal</td><td>~2.5 lb</td><td>~250 lb</td></tr>
-<tr><td>8 chickens</td><td>~1 gal</td><td>~2 lb</td><td>~180 lb</td></tr>
-<tr><td>2 dogs</td><td>~1 gal</td><td>~2 lb</td><td>~180 lb</td></tr>
-<tr><td>4 cats</td><td>~1 qt</td><td>~½ lb</td><td>~45 lb + litter</td></tr>
-<tr><td><b>Total</b></td><td><b>~20–30 gal</b></td><td></td><td></td></tr></table>
+
+/* ---------- animal calculator (per animal → our herd) ---------- */
+const ANIMALS = [
+ // key, label, per-animal per-day: water gal, hay lb, feed lb, feed type, extra, note
+ ['goatDry','Saanen goat: dry doe, buck or wether', {water:1.5, hay:4.5}, '~150 lb. Hay about 3% of body weight. Water 1–2 gal; more in heat.'],
+ ['goatMilk','Saanen goat: milking doe', {water:3, hay:5.5, goatgrain:2}, 'Hay 3–4% of body weight, plus ~1 lb dairy grain per 3 lb of milk. Water about doubles.'],
+ ['pig','KuneKune pig (adult)', {water:2, hay:3, pig:2.5}, '130–220 lb grazing pig. 1–1.5 kg pellets a day with pasture; in winter add free-choice grass hay. Nursing sows: +25–50% feed.'],
+ ['chicken','Chicken', {water:0.125, poultry:0.25}, 'About ¼ lb feed and a pint of water a day.'],
+ ['duck','Duck', {water:0.5, poultry:0.35}, 'Needs water deep enough to dunk the whole head.'],
+ ['dog','Dog (medium, ~50 lb)', {water:0.4, dog:1}, 'Adjust for size: roughly 1 oz of water per lb of dog a day.'],
+ ['cat','Cat', {water:0.06, cat:0.13, litter:0.4}, 'About 2 oz dry food a day.'],
+ ['turtle','Turtle', {}, 'Tiny food needs. The real need is power for heat, light and filter: run it on the Bluetti.'],
+];
+const FEEDS = { hay:['Hay',65,'bale','seed-s-hay-and-feed-for-all-animals-target-3-months'], pig:['Pig pellets',50,'bag','seed-s-feed-pig'], poultry:['Poultry feed',50,'bag','seed-s-feed-poultry'], goatgrain:['Dairy goat grain',50,'bag','seed-s-feed-goatgrain'], dog:['Dog food',40,'bag','seed-s-feed-dog'], cat:['Cat food',16,'bag','seed-s-feed-cat'], litter:['Cat litter',40,'bag','seed-s-feed-litter'] };
+const ANIMAL_DEFAULT = { goatDry:3, goatMilk:0, pig:2, chicken:8, duck:8, dog:2, cat:4, turtle:1, days:90 };
+function herd(){ return Object.assign({}, ANIMAL_DEFAULT, S.settings.animals || {}); }
+function setHerd(k, v){ S.settings.animals = Object.assign(herd(), { [k]: Math.max(0, Number(v)||0) }); S.settings.updatedAt = now(); save(); render(); }
+function herdTotals(){
+  const h = herd(); const t = { water:0 }; Object.keys(FEEDS).forEach(f => t[f] = 0);
+  for (const [k,,per] of ANIMALS) for (const [f,v] of Object.entries(per)) t[f] += v * (h[k]||0);
+  return t;
+}
+function vAnimalCalc(){
+  const h = herd(), t = herdTotals(), d = h.days;
+  const row = ([k,l,per,note]) => { const n = h[k]||0; const parts = []; if (per.water) parts.push(`${fmt(per.water)} gal water`); for (const f of Object.keys(FEEDS)) if (per[f]) parts.push(`${fmt(per[f])} lb ${FEEDS[f][0].toLowerCase()}`);
+    return `<div class="item"><div class="main"><div class="t">${esc(l)}</div><div class="m">One a day: ${parts.join(' · ') || 'see note'}</div><div class="m">${esc(note)}</div></div>
+    <div class="qty"><button onclick="setHerd('${k}',${n-1})">−</button><input type="number" inputmode="decimal" value="${n}" onchange="setHerd('${k}',this.value)"><button onclick="setHerd('${k}',${n+1})">+</button></div></div>`; };
+  const feedRows = Object.entries(FEEDS).filter(([f]) => t[f] > 0).map(([f,[name,size,unit]]) => `<tr><td>${name}</td><td>${fmt(t[f])} lb</td><td>${fmt(Math.round(t[f]*d))} lb</td><td>${Math.ceil(t[f]*d/size)} ${unit}s</td></tr>`).join('');
+  return `<div class="card"><h2>Animal calculator</h2><p class="note">Needs for one of each animal, times how many we have. Change the counts to fit; the totals and shopping list follow. Planning estimates from extension and breed-association guidance: watch body condition and adjust.</p>
+  ${ANIMALS.map(row).join('')}
+  <div class="item"><div class="main"><div class="t">Days to plan for</div></div><div class="qty"><button onclick="setHerd('days',${d-30})">−</button><input type="number" inputmode="decimal" value="${d}" onchange="setHerd('days',this.value)"><button onclick="setHerd('days',${d+30})">+</button></div></div>
+  <h3 style="margin-top:12px">Our animals: totals</h3>
+  <table class="tbl"><tr><th>Need</th><th>Per day</th><th>${d} days</th><th>Buy</th></tr>
+  <tr><td><b>Water</b></td><td><b>${fmt(t.water)} gal</b></td><td>${fmt(Math.round(t.water*d))} gal</td><td>From the well</td></tr>${feedRows}</table>
+  <button class="btn" style="margin-top:8px" onclick="herdToShop()">Update shopping list to these amounts</button></div>`;
+}
+function herdToShop(){
+  const t = herdTotals(), d = herd().days; let n = 0;
+  for (const [f,[,size,,id]] of Object.entries(FEEDS)){ const s = S.supplies[id]; if (!s || s.deleted) continue; s.need = Math.ceil(t[f]*d/size); upsert('supplies', s); n++; }
+  toast(`Updated ${n} feed items on the shopping list`); render();
+}
+function gAnimals(){ return vAnimalCalc() + `<div class="card guide"><h2>Our animals in an outage</h2>
 <h3>Water (most urgent)</h3><ul>
-<li>The well pump needs power. On each generator run, fill the stock tanks / totes first (about 25 gal a day for the animals).</li>
+<li>The well pump needs power. On each generator run, fill the stock tanks / totes first (about 15–25 gal a day for the animals; see the calculator above).</li>
 <li>Ducks need water deep enough to dunk their whole head, or their eyes and nostrils get crusty. Give them a bucket or tub, not just a nipple waterer.</li>
 <li>Winter: run a tank de-icer on the generator, or break ice twice a day. Bring poultry waterers in at night.</li></ul>
 <h3>Feed</h3><ul>
-<li>Pigs eat the most by far: about 12 lb a day for two. Kitchen scraps and garden waste stretch it (no raw meat scraps).</li>
+<li>KuneKunes are grazers: in winter, free-choice grass hay plus a small pellet ration. Kitchen scraps and garden waste stretch it (no raw meat scraps).</li>
 <li>Goats: hay plus goat minerals; they can browse brush and trees on the property to save hay.</li>
 <li>Poultry: an all-flock feed works for ducks and chickens together. Free-ranging in good weather cuts feed a lot.</li>
 <li>Bagged feed keeps about 3–6 months, then loses vitamins: buy ahead, use the oldest first. Hay keeps a year if dry.</li>
@@ -1195,9 +1229,9 @@ function gAnimals(){ return `<div class="card guide"><h2>Our animals in an outag
 <li>Check every animal twice a day. Keep the livestock first-aid kit and the vet's number in Plan → Contacts.</li>
 <li><b>Turtle:</b> heaters, lamps and filters need power. Run them on the Bluetti; it can carry a small heater for many hours.</li></ul>
 <h3>Long outage: what to keep, what to butcher</h3><ul>
-<li><b>Pigs first.</b> They eat the most feed, they're the most meat, and they're best butchered in cold weather. Can the meat.</li>
+<li><b>Pigs:</b> KuneKunes are cheap to feed on grass and hay, so they can be kept longer than commercial pigs. If feed runs short, butcher in cold weather and can the meat.</li>
 <li><b>Keep the laying hens and ducks:</b> eggs every day with no freezer needed. Older or extra birds go to the pot.</li>
-<li><b>Keep the goats:</b> they live on hay and brush, and does give milk if bred.</li></ul>
+<li><b>Keep the goats:</b> Saanens are top milkers (around a gallon a day at peak) on hay, brush and a little grain.</li></ul>
 <h3>Evacuation</h3><ul>
 <li>Dogs, cats and turtle come with us: carriers, leashes, food and meds in the vehicle bag.</li>
 <li>Goats, pigs and poultry can't all come. If we have to leave them: open them into the largest open area with water and feed, away from buildings and brush; don't lock them in a barn. Ask a neighbor or the county (animal evacuation) for help; tell officials which animals are left.</li></ul></div>`; }
