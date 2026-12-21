@@ -1091,13 +1091,14 @@ function foodPlan(){
   const target = h.kcal * days;
   const food = live('supplies').filter(s => s.category === 'Food' && s.kcal);
   const have = food.reduce((a,s)=>a+(Number(s.have)||0)*Number(s.kcal),0);
-  const gap = Math.max(0, target - have);
+  const useHave = !S.settings.planStandalone;
+  const gap = useHave ? Math.max(0, target - have) : target;
   const mix = PLAN_MIX.map(([n,base]) => [live('supplies').find(s => s.name.startsWith(n)), base]).filter(([s]) => s);
   const baseKcal = mix.reduce((a,[s,b])=>a+b*(Number(s.kcal)||0),0) || 1;
   const f = gap / baseKcal;
   const rows = mix.map(([s,b]) => { const buy = gap ? Math.ceil(b*f) : 0; return { s, buy, kcal: buy*(Number(s.kcal)||0), cost: buy*(Number(s.price)||0) }; }).filter(r => r.buy > 0);
   const kcalAdd = rows.reduce((a,r)=>a+r.kcal,0), cost = rows.reduce((a,r)=>a+r.cost,0);
-  return { h, days, target, have, gap, haveDays: h.kcal ? have/h.kcal : 0, rows, kcalAdd, cost, food };
+  return { useHave, h, days, target, have, gap, haveDays: h.kcal ? have/h.kcal : 0, rows, kcalAdd, cost, food };
 }
 function vFoodPlan(){
   const P = foodPlan(), d = P.days, r = readiness();
@@ -1105,12 +1106,15 @@ function vFoodPlan(){
   return `<div class="card"><h2>Food plan</h2>
   <label>Plan for</label><div class="chips">${PLAN_OPTS.map(([v,l]) => `<button class="chip ${d===v?'on':''}" onclick="setPlanDays(${v})">${l}</button>`).join('')}</div>
   <div class="row" style="margin-top:6px"><span class="note">or days:</span><input type="number" inputmode="numeric" style="width:90px" value="${d}" onchange="setPlanDays(this.value)"></div>
+  <div class="chips" style="margin-top:8px"><button class="chip ${!S.settings.planStandalone?'on':''}" onclick="S.settings.planStandalone=false;S.settings.updatedAt=now();save();render()">Count what we have</button><button class="chip ${S.settings.planStandalone?'on':''}" onclick="S.settings.planStandalone=true;S.settings.updatedAt=now();save();render()">New food only</button></div>
+  <p class="note">${P.useHave ? 'The buy list only fills the gap left after the food we already have (Patriot kit etc.).' : 'The buy list covers the whole goal by itself, as a separate supply on top of what we have.'}</p>
   <div class="grid" style="margin-top:10px">
    <div class="stat"><div class="k">We have</div><div class="v">${fmt(Math.floor(P.haveDays))} days</div><div class="s">${Math.round(P.have).toLocaleString()} kcal</div></div>
    <div class="stat"><div class="k">Goal</div><div class="v">${d} days</div><div class="s">${Math.round(P.target).toLocaleString()} kcal</div></div></div>
   <div style="background:var(--line);border-radius:8px;height:12px;margin:10px 0 4px;overflow:hidden"><div style="width:${pct}%;height:100%;background:${pct>=100?'var(--ok,#3a7d44)':'var(--gold)'}"></div></div>
-  <p class="note">${pct>=100 ? `<b>Covered.</b> What we have lasts ${fmt(Math.floor(P.haveDays))} days for ${P.h.ppl.length} people at ${P.h.kcal.toLocaleString()} kcal a day.` : `<b>${pct}% there.</b> Short ${Math.round(P.gap).toLocaleString()} kcal, about ${Math.ceil(P.gap/P.h.kcal)} days.`}</p>
-  ${P.rows.length ? `<h3>To reach ${d} days, buy</h3>
+  ${!P.useHave ? `<p class="note"><b>New food only:</b> buying ${Math.round(P.target).toLocaleString()} kcal for ${d} days. With what we have, that's ${Math.floor((P.target+P.have)/P.h.kcal)} days total.</p>` : ''}
+  <p class="note" ${P.useHave?'':'hidden'}>${pct>=100 ? `<b>Covered.</b> What we have lasts ${fmt(Math.floor(P.haveDays))} days for ${P.h.ppl.length} people at ${P.h.kcal.toLocaleString()} kcal a day.` : `<b>${pct}% there.</b> Short ${Math.round(P.gap).toLocaleString()} kcal, about ${Math.ceil(P.gap/P.h.kcal)} days.`}</p>
+  ${P.rows.length ? `<h3>${P.useHave ? `To reach ${d} days, buy` : `${d} days of new food, buy`}</h3>
   <table class="tbl"><tr><th>Item</th><th>Qty</th><th>Cost</th></tr>${P.rows.map(x=>`<tr><td>${esc(x.s.name.replace(/, #10 cans|, pouches|, 1 gal|, 26 oz canisters/,''))}</td><td>${x.buy} ${esc(x.s.unit)}</td><td>${x.cost?'$'+x.cost.toFixed(0):'—'}</td></tr>`).join('')}
   <tr><th>Total</th><th>${Math.round(P.kcalAdd).toLocaleString()} kcal</th><th>~$${P.cost.toFixed(0)}</th></tr></table>
   <p class="note">The same balanced mix as the Church store order (grains, beans, milk, sugar, vegetables, fruit, oil, salt), scaled to the gap. Prices: Church Home Storage Center 2026; oil and salt are grocery items.</p>
@@ -1127,7 +1131,7 @@ function printFoodPlan(){
   const P = foodPlan(), t = herdTotals(), hd = herd().days;
   const food = P.food.filter(s => Number(s.have) > 0);
   $('#print').innerHTML = `<h1>Railey Family Food Plan</h1><p>${ymd()} · Goal: ${P.days} days for ${P.h.ppl.length} people (${P.h.kcal.toLocaleString()} kcal/day${S.settings.coldMode?', winter +15%':''})</p>
-  <h2>Summary</h2><table><tr><th>We have</th><td>${Math.round(P.have).toLocaleString()} kcal = ${Math.floor(P.haveDays)} days</td></tr><tr><th>Goal</th><td>${Math.round(P.target).toLocaleString()} kcal = ${P.days} days</td></tr><tr><th>Short</th><td>${P.gap ? Math.round(P.gap).toLocaleString()+' kcal (about '+Math.ceil(P.gap/P.h.kcal)+' days)' : 'None: goal met'}</td></tr>${P.rows.length?`<tr><th>Cost to close</th><td>about $${P.cost.toFixed(0)}</td></tr>`:''}</table>
+  <h2>Summary</h2><table><tr><th>We have</th><td>${Math.round(P.have).toLocaleString()} kcal = ${Math.floor(P.haveDays)} days</td></tr><tr><th>Goal</th><td>${Math.round(P.target).toLocaleString()} kcal = ${P.days} days</td></tr><tr><th>Plan</th><td>${P.useHave ? 'Counts food we already have' : 'New food only (covers the goal by itself)'}</td></tr><tr><th>${P.useHave?'Short':'To buy'}</th><td>${P.gap ? Math.round(P.gap).toLocaleString()+' kcal (about '+Math.ceil(P.gap/P.h.kcal)+' days)' : 'None: goal met'}</td></tr>${P.rows.length?`<tr><th>Cost to close</th><td>about $${P.cost.toFixed(0)}</td></tr>`:''}</table>
   <h2>People</h2><table><tr><th>Person</th><th>kcal/day</th><th>Water gal/day</th></tr>${P.h.ppl.map(x=>`<tr><td>${esc(x.p.name)}</td><td>${x.kcal.toLocaleString()}</td><td>${fmt(x.water)}</td></tr>`).join('')}</table>
   ${P.rows.length?`<h2>To buy</h2><table><tr><th>Item</th><th>Qty</th><th>kcal</th><th>Cost</th><th>Where</th></tr>${P.rows.map(x=>`<tr><td>${esc(x.s.name)}</td><td>${x.buy} ${esc(x.s.unit)}</td><td>${Math.round(x.kcal).toLocaleString()}</td><td>${x.cost?'$'+x.cost.toFixed(2):''}</td><td>${x.s.buyUrl?'Church Home Storage Center':'Grocery'}</td></tr>`).join('')}</table>`:''}
   <h2>Food on hand</h2><table><tr><th>Item</th><th>Have</th><th>kcal</th></tr>${food.map(s=>`<tr><td>${esc(s.name)}</td><td>${fmt(s.have)} ${esc(s.unit)}</td><td>${Math.round(s.have*s.kcal).toLocaleString()}</td></tr>`).join('')}</table>
