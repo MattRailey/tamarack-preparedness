@@ -75,6 +75,7 @@ label{font-size:12px;color:var(--mut);display:block;margin:8px 0 3px}
 .tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:9px;background:#efe9db;color:#5a5240;margin-right:4px}
 .tag.ok{background:#e2efe3;color:var(--ok)} .tag.warn{background:#f6ecd2;color:#8a6210} .tag.bad{background:#f5dfda;color:var(--bad)}
 .check{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line)}
+.tbl{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0}.tbl td,.tbl th{border-top:1px solid var(--line);padding:5px 4px;text-align:left}
 .swipe{position:relative;overflow:hidden}
 .swipe .del{position:absolute;right:0;top:0;bottom:0;width:84px;border:0;background:var(--bad);color:#fff;font-weight:700;font-size:15px}
 .swipe .check{position:relative;background:var(--card,#fff);transition:transform .18s;touch-action:pan-y}
@@ -206,7 +207,16 @@ const SEED_SUPPLIES = [
  ['Meat','Food dehydrator (runs on generator or Bluetti)',1,'each',{rev:14,amazon:'food dehydrator 9 tray stainless',notes:'For jerky. Check wattage: most are 500–1,000 W.'}],
  ['Meat','Large coolers (100+ qt)',2,'each',{rev:14,amazon:'100 quart cooler',notes:'Winter: frozen meat outside in coolers stays frozen. Keep animals out.'}],
  ['Meat','Canning salt + curing salt #1 (Prague powder)',1,'set',{rev:14,amazon:'Prague powder #1 curing salt',notes:'Only for tested recipes (bacon, corned beef). Cured meat still needs cooking.'}],
- ['Animals','Hay and feed for all animals (target: 3 months)',3,'months',{rev:14,amazon:'',identify:'Which animals and how many (for feed and water amounts)'}],
+ ['Animals','Goat hay, ~65 lb bales (3 goats, 3 months)',14,'bales',{id:'seed-s-hay-and-feed-for-all-animals-target-3-months',rev:15,amazon:'alfalfa hay cubes goats',notes:'About 3–4 lb hay per goat per day (~900 lb for 3 months). Local hay; store dry, off the ground. Keeps about a year.'}],
+ ['Animals','Pig feed, 50 lb bags (2 pigs, 3 months)',22,'bags',{rev:15,amazon:'pig grower feed 50 lb',notes:'About 5–7 lb per pig per day for grown pigs (~1,100 lb). Feed store (Grain Growers / farm store). Bagged feed keeps 3–6 months: rotate.'}],
+ ['Animals','Poultry feed, 50 lb bags (8 chickens + 8 ducks, 3 months)',9,'bags',{rev:15,amazon:'all flock poultry feed 50 lb',notes:'Chickens ~¼ lb/day each, ducks ~⅓ lb/day each (~430 lb). An all-flock or waterfowl feed works for both; add brewer\'s yeast for the ducks (niacin) if using chicken feed. Oyster shell for layers.'}],
+ ['Animals','Goat loose minerals (goat-specific, with copper) + baking soda',1,'set',{rev:15,amazon:'goat loose minerals',notes:'Not sheep minerals: goats need copper.'}],
+ ['Animals','Dog food, 40 lb bags (2 dogs, 3 months)',5,'bags',{rev:15,amazon:'dry dog food 40 lb',notes:'About 1 lb dry food per day for two medium dogs (~180 lb). Adjust for their size.'}],
+ ['Animals','Cat food, 16 lb bags (4 cats, 3 months) + litter',3,'bags',{rev:15,amazon:'dry cat food 16 lb',notes:'About ½ lb dry food per day for four cats (~45 lb). Plus ~4 boxes (40 lb) of litter; shredded paper or sawdust works in a pinch.'}],
+ ['Animals','Turtle food + backup heat for the tank',1,'set',{rev:15,amazon:'turtle food pellets aquarium heater',identify:'What kind of turtle (sets heat and water temperature needs)',notes:'Heaters, lamps and filters need power: run them on the Bluetti.'}],
+ ['Animals','Pet carriers (4 cats) + leashes, collars with ID tags, 2 weeks of pet meds',1,'set',{rev:15,amazon:'cat carrier',notes:'For evacuation. Photos of each pet in the document pouch.'}],
+ ['Animals','Rodent-proof feed storage: metal cans with lids',8,'each',{rev:15,amazon:'metal trash can 31 gallon with lid',notes:'One 50 lb bag per can.'}],
+ ['Animals','Water tanks for animals: 100+ gal stock tank or IBC tote',2,'each',{rev:15,amazon:'100 gallon stock tank',notes:'About 20–30 gal/day for all animals. Fill on each generator run.'}],
  ['Animals','Stock tank / waterer that works without power (or a de-icer on the generator)',1,'set',{rev:14,amazon:'stock tank deicer',notes:'Water is the first thing animals lose in a winter outage: the well pump needs power.'}],
  ['Animals','Livestock first-aid kit, wound spray, electrolytes',1,'kit',{rev:14,amazon:'livestock first aid kit'}],
  ['Animals','Salt and mineral blocks',4,'each',{rev:14,amazon:'livestock salt mineral block'}],
@@ -297,7 +307,7 @@ const SEED_SUPPLIES = [
  ["Medical", "List of doctors, prescriptions and allergies (printed)", 1, "each", {"rev": 6, "amazon": ""}],
  ["Medical", "First-aid book, printed (e.g. Where There Is No Doctor)", 1, "each", {"rev": 6, "amazon": "Where There Is No Doctor book"}],
  ["Kids", "Notebook, pencils, cards, books", 1, "set", {"rev": 6, "amazon": ""}],
- ["Animals", "Pet / animal food and meds (2+ weeks)", 1, "set", {"rev": 6, "amazon": "", "identify": "Which animals do we need to plan for?"}],
+ ["Animals", "Pet / animal food and meds (2+ weeks)", 0, "set", {"rev": 15, "amazon": "", "notes": "Covered by the itemized feed lines (goats, pigs, poultry, dogs, cats, turtle)."}],
  ["Comms", "Faraday bag or metal can with spare small electronics (NOAA radio, GMRS handheld, headlamp, solar charger)", 1, "each", {"rev": 6, "amazon": "faraday bag electronics", "notes": "Hollerman report: shield spares from EMP / solar storm"}],
  ["Comms", "CB radio + antenna for the Tundra (listen to I-84 truckers, ch. 19)", 1, "each", {"rev": 6, "amazon": "Cobra 29 CB radio truck antenna kit"}],
  ["Money", "Emergency savings (several months of expenses)", 1, "goal", {"rev": 6, "amazon": "", "notes": "Church preparedness guides and the COVID lessons both stress financial preparedness"}],
@@ -701,7 +711,7 @@ const SOS_STEPS = {
  <button class="btn alt" onclick="go('plan','radiation')">More on radiation</button>`,
  freezer: () => `<ol><li><b>Keep the doors shut.</b> A full freezer holds about 48 hours closed, a half-full one about 24.</li><li>Put a thermometer in each freezer. Food is safe to refreeze or cook while it still has ice crystals or reads <b>40°F or below</b>.</li><li>Run the freezers on the generator <b>2–3 hours, twice a day</b>, one start at a time. Keep them shut in between.</li><li>Below freezing outside? Move meat into coolers outdoors in the shade, latched against animals. It stays frozen.</li><li>Power out more than 2 days with no fuel to spare: start <b>canning</b> the most valuable meat, then <b>jerky</b>, then cook big meals and share.</li><li>Anything above 40°F for over 2 hours: throw it out. Never taste to check.</li></ol>
  <button class="btn alt" onclick="go('plan','freezer')">Full plan: saving the meat</button>`,
- animals: () => `<ol><li><b>Water first.</b> The well pump needs power. Run the Briggs to fill stock tanks and buckets, and run any tank de-icer on it.</li><li>Check every animal twice a day: water not frozen, feed out, shelter out of the wind.</li><li>Extra hay in cold snaps: digesting hay is what keeps animals warm.</li><li>Close up barns and coops at night but leave ventilation.</li><li>Long outage: decide early which animals to keep and which to butcher while it's cold, so the meat keeps outside.</li></ol>
+ animals: () => `<ol><li><b>Water first.</b> The animals need about 25 gal a day and the well pump needs power. Run the Briggs to fill stock tanks and buckets, and run any tank de-icer on it. Ducks need a bucket deep enough to dunk their heads.</li><li>Check every animal twice a day: water not frozen, feed out, shelter out of the wind.</li><li>Extra hay in cold snaps: digesting hay is what keeps animals warm.</li><li>Close up barns and coops at night but leave ventilation.</li><li>Turtle: run its heater and lamp on the Bluetti.</li><li>Long outage: butcher the pigs first while it's cold (they eat the most). Keep the layers and goats.</li><li>Evacuating: dogs, cats and turtle come with us. Livestock go into the biggest open area with water; don't lock them in a barn.</li></ol>
  <button class="btn alt" onclick="go('plan','animals')">Full animal plan</button>`,
  quake: () => `<ol><li><b>Drop, cover, hold on</b> under a sturdy table, away from windows. Stay inside until shaking stops.</li><li>Check people for injuries (see Injury).</li><li>Smell propane or hear hissing? Get out, shut the tank valve if safe: ${esc(SH().propane || 'see Home shutoffs')}. No flames or switches.</li><li>Check the chimney, wood stove pipe and well equipment before using them.</li><li>Expect aftershocks. Text, don't call.</li></ol>`,
 };
@@ -1159,22 +1169,38 @@ function gFreezer(){ return `<div class="card guide"><h2>If we can't keep the fr
 <h3>What to save first</h3><ol><li>The most meat per jar and effort: roasts, steaks, stew meat, ground meat.</li><li>Then poultry and game.</li><li>Last: bones (broth), fat, organ meat, small bags.</li></ol>
 <p><b>Throw out</b> anything above 40°F for more than 2 hours, and anything slimy or off-smelling. Never taste to check.</p>
 <p class="note">Practice now: can one load of meat this winter, so the first time isn't in an emergency.</p></div>`; }
-function gAnimals(){ return `<div class="card guide"><h2>Farm animals in an outage</h2>
-<p class="note">Tell me which animals and how many, and I'll put exact feed and water amounts here.</p>
+function gAnimals(){ return `<div class="card guide"><h2>Our animals in an outage</h2>
+<p class="note">3 goats, 2 pigs, ~8 ducks, ~8 chickens, 2 dogs, 4 cats, 1 turtle. Amounts are planning estimates; adjust to the animals' size.</p>
+<table class="tbl"><tr><th>Animal</th><th>Water/day</th><th>Feed/day</th><th>3 months</th></tr>
+<tr><td>3 goats</td><td>3–9 gal</td><td>~10 lb hay</td><td>~900 lb (14 bales)</td></tr>
+<tr><td>2 pigs</td><td>4–10 gal</td><td>~12 lb feed</td><td>~1,100 lb (22 bags)</td></tr>
+<tr><td>8 ducks</td><td>4–8 gal</td><td>~2.5 lb</td><td>~250 lb</td></tr>
+<tr><td>8 chickens</td><td>~1 gal</td><td>~2 lb</td><td>~180 lb</td></tr>
+<tr><td>2 dogs</td><td>~1 gal</td><td>~2 lb</td><td>~180 lb</td></tr>
+<tr><td>4 cats</td><td>~1 qt</td><td>~½ lb</td><td>~45 lb + litter</td></tr>
+<tr><td><b>Total</b></td><td><b>~20–30 gal</b></td><td></td><td></td></tr></table>
 <h3>Water (most urgent)</h3><ul>
-<li>The well pump needs power. Plan a daily generator run to fill stock tanks, troughs and buckets.</li>
-<li>Rough daily needs: cow 10–20 gal (more if milking), horse 8–12, sheep or goat 1–3, pig 2–5, 10 chickens about 1 gal.</li>
-<li>Winter: keep water from freezing. Run a tank de-icer on the generator, use black tubs in the sun, or break ice twice a day.</li></ul>
+<li>The well pump needs power. On each generator run, fill the stock tanks / totes first (about 25 gal a day for the animals).</li>
+<li>Ducks need water deep enough to dunk their whole head, or their eyes and nostrils get crusty. Give them a bucket or tub, not just a nipple waterer.</li>
+<li>Winter: run a tank de-icer on the generator, or break ice twice a day. Bring poultry waterers in at night.</li></ul>
 <h3>Feed</h3><ul>
-<li>Keep about 3 months of hay and feed on hand, stored dry and off the ground.</li>
-<li>Feed more hay in cold snaps: digesting it warms the animal.</li>
-<li>Salt and mineral blocks out at all times.</li></ul>
+<li>Pigs eat the most by far: about 12 lb a day for two. Kitchen scraps and garden waste stretch it (no raw meat scraps).</li>
+<li>Goats: hay plus goat minerals; they can browse brush and trees on the property to save hay.</li>
+<li>Poultry: an all-flock feed works for ducks and chickens together. Free-ranging in good weather cuts feed a lot.</li>
+<li>Bagged feed keeps about 3–6 months, then loses vitamins: buy ahead, use the oldest first. Hay keeps a year if dry.</li>
+<li>Store feed in metal cans with lids. Rodents will find it otherwise.</li></ul>
 <h3>Shelter & health</h3><ul>
-<li>Out of the wind and wet; dry bedding. Ventilate barns and coops so moisture doesn't build up.</li>
-<li>Check animals twice a day. Keep a livestock first-aid kit and know your vet's number (Plan → Contacts).</li></ul>
-<h3>Long outage</h3><ul>
-<li>Animals are food that keeps itself fresh. Decide early which to keep and which to butcher, and butcher in cold weather so the meat keeps outside, then can it.</li>
-<li>Chickens keep laying with light and feed; eggs don't need a freezer.</li></ul></div>`; }
+<li>Goats hate wet and wind; dry shelter and bedding. Pigs need shade and mud in summer, deep bedding in winter.</li>
+<li>Close the coop at night against predators; leave ventilation.</li>
+<li>Check every animal twice a day. Keep the livestock first-aid kit and the vet's number in Plan → Contacts.</li>
+<li><b>Turtle:</b> heaters, lamps and filters need power. Run them on the Bluetti; it can carry a small heater for many hours.</li></ul>
+<h3>Long outage: what to keep, what to butcher</h3><ul>
+<li><b>Pigs first.</b> They eat the most feed, they're the most meat, and they're best butchered in cold weather. Can the meat.</li>
+<li><b>Keep the laying hens and ducks:</b> eggs every day with no freezer needed. Older or extra birds go to the pot.</li>
+<li><b>Keep the goats:</b> they live on hay and brush, and does give milk if bred.</li></ul>
+<h3>Evacuation</h3><ul>
+<li>Dogs, cats and turtle come with us: carriers, leashes, food and meds in the vehicle bag.</li>
+<li>Goats, pigs and poultry can't all come. If we have to leave them: open them into the largest open area with water and feed, away from buildings and brush; don't lock them in a barn. Ask a neighbor or the county (animal evacuation) for help; tell officials which animals are left.</li></ul></div>`; }
 function gSmoke(){ return `<div class="card guide"><h2>Wildfire smoke & fire season</h2><ul>
 <li>Check air quality (DEQ OregonAIR app / oraqi.deq.state.or.us) before outdoor work or play.</li>
 <li>Clean-air room: close up the bedroom, run a box fan with a MERV-13 filter taped on, and keep the kids in there when the air is bad.</li>
