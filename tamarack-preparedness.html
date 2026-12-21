@@ -748,7 +748,7 @@ function vHome(){
   <div class="grid">
     <div class="stat"><div class="k">Supplies vs. target</div><div class="v">${pctTxt}%</div><div class="bar"><i style="width:${pctTxt}%"></i></div></div>
     <div class="stat"><div class="k">Water on hand</div><div class="v">${fmt(r.water)} gal</div><div class="s">${fmt(r.waterDays)} days for ${r.h.ppl.length || S.settings.household} people</div></div>
-    <div class="stat"><div class="k">Food on hand</div><div class="v">${r.foodKcal ? fmt(r.foodDays) + ' days' : '—'}</div><div class="s">${r.foodKcal ? Math.round(r.foodKcal).toLocaleString() + ' kcal stored' : 'Add kcal per unit on food items'} · need ${r.h.kcal.toLocaleString()}/day</div></div>
+    <div class="stat" style="cursor:pointer" onclick="go('plan','calc')"><div class="k">Food on hand ›</div><div class="v">${r.foodKcal ? fmt(Math.floor(r.foodDays)) + ' days' : '—'}</div><div class="s">${r.foodKcal ? Math.round(r.foodKcal).toLocaleString() + ' kcal stored' : 'Add kcal per unit on food items'} · need ${r.h.kcal.toLocaleString()}/day</div></div>
     <div class="stat"><div class="k">Fuel</div>${fuelLines}</div>
   </div>
   <div class="card" style="margin-top:12px"><h2>Due soon</h2>
@@ -879,7 +879,7 @@ async function openManual(id){
 }
 
 /* ---------- PLAN (guides, contacts, checklists, calculator) ---------- */
-const PLAN_TABS = [['shutoffs','Home shutoffs & locations'],['first72','First 72 h'],['outage','Outage'],['bugout','Bug-out bags'],['calc','Food & water'],['contacts','Contacts'],['todo','Checklists'],['covid','COVID lessons'],['radiation','Radiation'],['smoke','Smoke & fire'],['radio','Radio & info'],['freezer','Freezers & saving meat'],['animals','Farm animals'],['shop','Shopping list'],['ident','To identify'],['reading','Reading list']];
+const PLAN_TABS = [['shutoffs','Home shutoffs & locations'],['first72','First 72 h'],['outage','Outage'],['bugout','Bug-out bags'],['calc','Food planner (food & water)'],['contacts','Contacts'],['todo','Checklists'],['covid','COVID lessons'],['radiation','Radiation'],['smoke','Smoke & fire'],['radio','Radio & info'],['freezer','Freezers & saving meat'],['animals','Farm animals'],['shop','Shopping list'],['ident','To identify'],['reading','Reading list']];
 function vPlan(){
   const p = sub.plan || 'shutoffs';
   return `<div class="card" style="padding:10px 14px"><label style="margin:0 0 4px">Section</label><select onchange="go('plan',this.value)">${PLAN_TABS.map(([k,l]) => `<option value="${k}" ${k===p?'selected':''}>${l}</option>`).join('')}</select></div>` + ({outage:gOutage,bugout:gBugout,calc:vCalc,contacts:vContacts,todo:vTodo,covid:gCovid,radiation:gRadiation,smoke:gSmoke,radio:gRadio,first72:gFirst72,shutoffs:vShutoffs,reading:vReading,freezer:gFreezer,animals:gAnimals,shop:vShop,ident:vIdent}[p])();
