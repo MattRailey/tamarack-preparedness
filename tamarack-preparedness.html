@@ -193,6 +193,23 @@ const SEED_SUPPLIES = [
  ['Food','Cooking oil (vegetable or canola), 1 gal',4,'gal',{rev:13,kcal:30000,rotateMonths:18,amazon:'canola oil 1 gallon',notes:'Grocery store. The Church store sells no fat; you need it for calories and flavor. About 1 year shelf life, longer cool and dark; rotate into normal cooking.'}],
  ['Food','Salt, 26 oz canisters',6,'each',{rev:13,amazon:'Morton salt 26 oz',notes:'Grocery store. About 10 lb for 3 months of cooking from scratch. Keeps indefinitely.'}],
  ['Medical','Daily multivitamins (adult + kids chewable), 90-day supply',1,'set',{rev:13,rotateMonths:24,amazon:'multivitamin 90 count adult and kids chewable',notes:'Covers what a grain-and-bean diet lacks. Check expiry dates.'}],
+ ['Food','Freeze-dried coffee, #10 can (Franklin\'s Finest, 360 servings)',2,'cans',{rev:14,amazon:'',buyUrl:'https://www.mypatriotsupply.com/collections/shop/products/rh-10-can-franklins-finest-coffee-1lb-7-9oz',price:59.99,notes:'My Patriot Supply, $59.99 per can (Dec 2026). Freeze-dried, 25+ year shelf life. Just add hot water. About 3 months for two coffee drinkers.'}],
+ ['Cooking','Hand coffee grinder (burr)',1,'each',{rev:14,amazon:'manual burr coffee grinder',notes:'For whole or green beans with no power.'}],
+ ['Cooking','Stovetop percolator, stainless (9–12 cup)',1,'each',{rev:14,amazon:'stainless steel stovetop percolator 12 cup',notes:'Works on the wood stove, camp stove or a fire.'}],
+ ['Meat','Pressure canner, 21+ qt (All American 921 or Presto 23 qt)',1,'each',{rev:14,amazon:'All American 921 pressure canner',notes:'The only safe way to can meat. All American has no gasket to wear out. La Grande is above 1,000 ft: use 15 lb weighted / 12 lb dial.'}],
+ ['Meat','Canning jars, wide-mouth pints (12-packs)',8,'cases',{rev:14,amazon:'Ball wide mouth pint jars 12 pack',notes:'About 1 lb of meat per pint. 8 cases = 96 pints, roughly one freezer.'}],
+ ['Meat','Extra canning lids, wide-mouth (packs of 12)',16,'packs',{rev:14,amazon:'Ball wide mouth canning lids',notes:'Lids are one-use and sold out during COVID. Keep 2 sets per jar.'}],
+ ['Meat','Canning tools: jar lifter, funnel, headspace tool',1,'set',{rev:14,amazon:'canning tool kit jar lifter funnel'}],
+ ['Meat','Spare gauge or gasket + overpressure plug for the canner',1,'set',{rev:14,amazon:'',identify:'Which canner model we buy'}],
+ ['Meat','Freezer thermometers (one per freezer + fridge)',4,'each',{rev:14,amazon:'freezer refrigerator thermometer',notes:'Tells you if thawed food is still safe (40°F or below).'}],
+ ['Meat','Instant-read meat thermometer',2,'each',{rev:14,amazon:'instant read meat thermometer',notes:'Jerky must reach 160°F (165°F poultry) before drying.'}],
+ ['Meat','Food dehydrator (runs on generator or Bluetti)',1,'each',{rev:14,amazon:'food dehydrator 9 tray stainless',notes:'For jerky. Check wattage: most are 500–1,000 W.'}],
+ ['Meat','Large coolers (100+ qt)',2,'each',{rev:14,amazon:'100 quart cooler',notes:'Winter: frozen meat outside in coolers stays frozen. Keep animals out.'}],
+ ['Meat','Canning salt + curing salt #1 (Prague powder)',1,'set',{rev:14,amazon:'Prague powder #1 curing salt',notes:'Only for tested recipes (bacon, corned beef). Cured meat still needs cooking.'}],
+ ['Animals','Hay and feed for all animals (target: 3 months)',3,'months',{rev:14,amazon:'',identify:'Which animals and how many (for feed and water amounts)'}],
+ ['Animals','Stock tank / waterer that works without power (or a de-icer on the generator)',1,'set',{rev:14,amazon:'stock tank deicer',notes:'Water is the first thing animals lose in a winter outage: the well pump needs power.'}],
+ ['Animals','Livestock first-aid kit, wound spray, electrolytes',1,'kit',{rev:14,amazon:'livestock first aid kit'}],
+ ['Animals','Salt and mineral blocks',4,'each',{rev:14,amazon:'livestock salt mineral block'}],
  ['Food','Hand-crank grain mill',1,'each',{notes:'Without power, stored wheat is useless without this'}],
  ['Food','Yeast, baking powder, salt, oil, sugar/honey',1,'set',{rotateMonths:12,notes:'To turn wheat and flour into bread'}],
  ['Food','Canned meat, fish, chili',40,'cans',{kcal:350}],
@@ -640,6 +657,8 @@ const SOS = [
  ['smoke','Wildfire smoke','Bad air', '#6b736d'],
  ['shelter','Shelter in place','Radiation or hazmat', '#4f7a45'],
  ['quake','Earthquake','Drop, cover, hold on', '#5a5240'],
+ ['freezer','Freezers losing power','Save the meat', '#2f6f8a'],
+ ['animals','Animals in an outage','Water, feed, warmth', '#6d5a2f'],
 ];
 function callBar(){
   const c = n => live('contacts').find(x => x.role === n);
@@ -680,6 +699,10 @@ const SOS_STEPS = {
  smoke: () => `<ol><li>Everyone indoors; windows and doors shut.</li><li>Set up the clean room: box fan + MERV-13 filter running, door closed.</li><li>N95s for anyone who must go outside. Cloth masks don't stop smoke.</li><li>Check air quality and fire maps: DEQ OregonAIR, wildfire.oregon.gov.</li><li>Have bags by the door. Smoke can mean a fire is near: be ready to evacuate.</li></ol>`,
  shelter: () => `<ol><li><b>Get inside now</b>, to the middle of the house or a basement. Bring pets in.</li><li>Close and lock windows and doors. Turn off fans or HVAC that pull in outside air.</li><li>If you were outside: remove outer clothes, bag them, shower or wipe skin.</li><li><b>Stay inside at least 24 hours</b> unless officials say otherwise.</li><li>Eat sealed food; drink stored water.</li><li>Stay tuned: NOAA radio, AM/FM, county alerts. Don't drive to get the kids.</li><li>Potassium iodide only if officials say to.</li></ol>
  <button class="btn alt" onclick="go('plan','radiation')">More on radiation</button>`,
+ freezer: () => `<ol><li><b>Keep the doors shut.</b> A full freezer holds about 48 hours closed, a half-full one about 24.</li><li>Put a thermometer in each freezer. Food is safe to refreeze or cook while it still has ice crystals or reads <b>40°F or below</b>.</li><li>Run the freezers on the generator <b>2–3 hours, twice a day</b>, one start at a time. Keep them shut in between.</li><li>Below freezing outside? Move meat into coolers outdoors in the shade, latched against animals. It stays frozen.</li><li>Power out more than 2 days with no fuel to spare: start <b>canning</b> the most valuable meat, then <b>jerky</b>, then cook big meals and share.</li><li>Anything above 40°F for over 2 hours: throw it out. Never taste to check.</li></ol>
+ <button class="btn alt" onclick="go('plan','freezer')">Full plan: saving the meat</button>`,
+ animals: () => `<ol><li><b>Water first.</b> The well pump needs power. Run the Briggs to fill stock tanks and buckets, and run any tank de-icer on it.</li><li>Check every animal twice a day: water not frozen, feed out, shelter out of the wind.</li><li>Extra hay in cold snaps: digesting hay is what keeps animals warm.</li><li>Close up barns and coops at night but leave ventilation.</li><li>Long outage: decide early which animals to keep and which to butcher while it's cold, so the meat keeps outside.</li></ol>
+ <button class="btn alt" onclick="go('plan','animals')">Full animal plan</button>`,
  quake: () => `<ol><li><b>Drop, cover, hold on</b> under a sturdy table, away from windows. Stay inside until shaking stops.</li><li>Check people for injuries (see Injury).</li><li>Smell propane or hear hissing? Get out, shut the tank valve if safe: ${esc(SH().propane || 'see Home shutoffs')}. No flames or switches.</li><li>Check the chimney, wood stove pipe and well equipment before using them.</li><li>Expect aftershocks. Text, don't call.</li></ol>`,
 };
 function locOf(word){ const s = live('supplies').find(x => x.name.includes(word)); return s && s.location ? s.location : 'not set (edit the item to add where it is)'; }
@@ -844,10 +867,10 @@ async function openManual(id){
 }
 
 /* ---------- PLAN (guides, contacts, checklists, calculator) ---------- */
-const PLAN_TABS = [['shutoffs','Home shutoffs & locations'],['first72','First 72 h'],['outage','Outage'],['bugout','Bug-out bags'],['calc','Food & water'],['contacts','Contacts'],['todo','Checklists'],['covid','COVID lessons'],['radiation','Radiation'],['smoke','Smoke & fire'],['radio','Radio & info'],['shop','Shopping list'],['ident','To identify'],['reading','Reading list']];
+const PLAN_TABS = [['shutoffs','Home shutoffs & locations'],['first72','First 72 h'],['outage','Outage'],['bugout','Bug-out bags'],['calc','Food & water'],['contacts','Contacts'],['todo','Checklists'],['covid','COVID lessons'],['radiation','Radiation'],['smoke','Smoke & fire'],['radio','Radio & info'],['freezer','Freezers & saving meat'],['animals','Farm animals'],['shop','Shopping list'],['ident','To identify'],['reading','Reading list']];
 function vPlan(){
   const p = sub.plan || 'shutoffs';
-  return `<div class="card" style="padding:10px 14px"><label style="margin:0 0 4px">Section</label><select onchange="go('plan',this.value)">${PLAN_TABS.map(([k,l]) => `<option value="${k}" ${k===p?'selected':''}>${l}</option>`).join('')}</select></div>` + ({outage:gOutage,bugout:gBugout,calc:vCalc,contacts:vContacts,todo:vTodo,covid:gCovid,radiation:gRadiation,smoke:gSmoke,radio:gRadio,first72:gFirst72,shutoffs:vShutoffs,reading:vReading,shop:vShop,ident:vIdent}[p])();
+  return `<div class="card" style="padding:10px 14px"><label style="margin:0 0 4px">Section</label><select onchange="go('plan',this.value)">${PLAN_TABS.map(([k,l]) => `<option value="${k}" ${k===p?'selected':''}>${l}</option>`).join('')}</select></div>` + ({outage:gOutage,bugout:gBugout,calc:vCalc,contacts:vContacts,todo:vTodo,covid:gCovid,radiation:gRadiation,smoke:gSmoke,radio:gRadio,first72:gFirst72,shutoffs:vShutoffs,reading:vReading,freezer:gFreezer,animals:gAnimals,shop:vShop,ident:vIdent}[p])();
 }
 function checkList(items, small){
   return items.map(c => `<div class="swipe" data-id="${c.id}"><button class="del" onclick="delCheck('${c.id}')">Delete</button><label class="check ${c.done?'done':''}" style="color:var(--ink);font-size:15px;margin:0"><input type="checkbox" ${c.done?'checked':''} onchange="toggleCheck('${c.id}',this.checked)"><span>${esc(c.text)}</span></label></div>`).join('') || (small ? '<div class="okbox">All done.</div>' : '');
@@ -963,7 +986,7 @@ async function markReadStates(){ for (const r of live('reading')){ const b = awa
 
 
 const amzUrl = q => 'https://www.amazon.com/s?k=' + encodeURIComponent(q);
-function shopItems(){ return live('supplies').filter(s => s.amazon && (Number(s.have)||0) < Number(s.need)).sort((a,b)=>a.category.localeCompare(b.category)||a.name.localeCompare(b.name)); }
+function shopItems(){ return live('supplies').filter(s => (s.amazon || s.buyUrl) && (Number(s.have)||0) < Number(s.need)).sort((a,b)=>a.category.localeCompare(b.category)||a.name.localeCompare(b.name)); }
 function vShop(){
   const all = shopItems(); const allCats = [...new Set(all.map(s=>s.category))];
   const f = allCats.includes(sub.shopCat) ? sub.shopCat : 'All';
@@ -1107,6 +1130,51 @@ function gRadiation(){ return `<div class="card guide"><h2>Radiation emergency</
 <h3>Prepare now</h3><ul><li>Pick the best shelter spot: the most interior room or the basement, with the most mass around it.</li><li>The 2-week water and food stock is also the radiation plan.</li><li>Keep plastic sheeting, duct tape, N95s, extra clothes and trash bags in the shelter room.</li><li>Optional: a radiation detector (dosimeter or survey meter) if you want to know levels for yourself.</li></ul>
 <p class="note">Source: CDC "Get Inside, Stay Inside, Stay Tuned" (cdc.gov/radiation-emergencies).</p></div>`; }
 
+
+function gFreezer(){ return `<div class="card guide"><h2>If we can't keep the freezers going</h2>
+<p class="note">Times and pressures are USDA / National Center for Home Food Preservation guidance. La Grande is about 2,800 ft, so use the altitude numbers below.</p>
+<h3>1. Buy time (first 2 days)</h3><ul>
+<li>Keep the doors closed. A full freezer holds about 48 hours; a half-full one about 24. Fill empty space with jugs of water now, so they're full when it matters.</li>
+<li>Thermometer in every freezer. Food that still has ice crystals or is at 40°F or below can be refrozen or cooked.</li>
+<li>Generator: freezers only need power part of the day. Run them 2–3 hours, twice a day. Start one at a time (each one surges on start-up). The Honda handles one or two; the Briggs all of them.</li>
+<li>Consolidate: move everything into the fewest, fullest freezers and unplug the empty ones. Saves fuel.</li></ul>
+<h3>2. Use the weather</h3><ul>
+<li>When it's below freezing day and night, the outdoors is a freezer. Pack meat in coolers or a chest, in the shade on the north side, lid latched or weighted against dogs, coyotes and bears.</li>
+<li>Watch the forecast: a warm afternoon in the sun thaws meat fast. Bring it in or into the shade.</li></ul>
+<h3>3. Pressure-can it (keeps for years)</h3><ul>
+<li><b>Only a pressure canner is safe for meat.</b> A water bath or oven doesn't kill botulism.</li>
+<li>Thaw in the cold, trim fat, cut into 1-inch strips or cubes. Raw pack (no liquid) or brown it first (hot pack). Leave 1 inch headspace. Optional ½ tsp salt per pint.</li>
+<li><b>Beef, pork, lamb, venison (chunks or ground):</b> pints 75 min, quarts 90 min.</li>
+<li><b>Chicken or rabbit with bones:</b> pints 65 min, quarts 75 min. Boneless: 75 / 90.</li>
+<li><b>Broth:</b> pints 20 min, quarts 25 min.</li>
+<li><b>Pressure at our altitude:</b> weighted gauge <b>15 lb</b>; dial gauge <b>12 lb</b>. If pressure drops below that at any point, bring it back up and restart the full time.</li>
+<li>Heat: kitchen propane stove or camp stove with steady heat; follow the canner maker's rules for outdoor burners. A wood stove is too hard to hold steady.</li>
+<li>One canner load ≈ 7 quarts or 16–20 pints (about 15–20 lb of meat) and 2½–3 hours with heat-up and cool-down. Plan about 2 loads a day.</li>
+<li>Let it cool on its own. Check lids sealed after 12–24 hours; refrigerate or reprocess any that didn't.</li></ul>
+<h3>4. Jerky (quick, light, needs some power or a smoker)</h3><ul>
+<li>Lean meat in thin strips (¼ in). Heat to 160°F (poultry 165°F) first, by simmering in marinade or in the oven, then dry at 130–140°F in a dehydrator until it bends and cracks but doesn't snap.</li>
+<li>Store in jars or bags; it keeps 1–2 months at room temperature, longer frozen.</li></ul>
+<h3>5. Cook and share</h3><ul>
+<li>Cook big batches of what can't be saved: stews, roasts, broth. Feed the family, check on neighbors, trade. Cooked meat keeps 3–4 days cold.</li></ul>
+<h3>What to save first</h3><ol><li>The most meat per jar and effort: roasts, steaks, stew meat, ground meat.</li><li>Then poultry and game.</li><li>Last: bones (broth), fat, organ meat, small bags.</li></ol>
+<p><b>Throw out</b> anything above 40°F for more than 2 hours, and anything slimy or off-smelling. Never taste to check.</p>
+<p class="note">Practice now: can one load of meat this winter, so the first time isn't in an emergency.</p></div>`; }
+function gAnimals(){ return `<div class="card guide"><h2>Farm animals in an outage</h2>
+<p class="note">Tell me which animals and how many, and I'll put exact feed and water amounts here.</p>
+<h3>Water (most urgent)</h3><ul>
+<li>The well pump needs power. Plan a daily generator run to fill stock tanks, troughs and buckets.</li>
+<li>Rough daily needs: cow 10–20 gal (more if milking), horse 8–12, sheep or goat 1–3, pig 2–5, 10 chickens about 1 gal.</li>
+<li>Winter: keep water from freezing. Run a tank de-icer on the generator, use black tubs in the sun, or break ice twice a day.</li></ul>
+<h3>Feed</h3><ul>
+<li>Keep about 3 months of hay and feed on hand, stored dry and off the ground.</li>
+<li>Feed more hay in cold snaps: digesting it warms the animal.</li>
+<li>Salt and mineral blocks out at all times.</li></ul>
+<h3>Shelter & health</h3><ul>
+<li>Out of the wind and wet; dry bedding. Ventilate barns and coops so moisture doesn't build up.</li>
+<li>Check animals twice a day. Keep a livestock first-aid kit and know your vet's number (Plan → Contacts).</li></ul>
+<h3>Long outage</h3><ul>
+<li>Animals are food that keeps itself fresh. Decide early which to keep and which to butcher, and butcher in cold weather so the meat keeps outside, then can it.</li>
+<li>Chickens keep laying with light and feed; eggs don't need a freezer.</li></ul></div>`; }
 function gSmoke(){ return `<div class="card guide"><h2>Wildfire smoke & fire season</h2><ul>
 <li>Check air quality (DEQ OregonAIR app / oraqi.deq.state.or.us) before outdoor work or play.</li>
 <li>Clean-air room: close up the bedroom, run a box fan with a MERV-13 filter taped on, and keep the kids in there when the air is bad.</li>
