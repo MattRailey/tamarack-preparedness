@@ -1076,11 +1076,64 @@ function vCalc(){
   ${h.ppl.map(({p,kcal,water,how}) => `<tr><td><b>${esc(p.name)}</b><div class="note">${esc(how)}</div></td><td>${kcal.toLocaleString()}</td><td>${fmt(water)}</td><td><button class="btn alt sm" onclick="editPerson('${p.id}')">Edit</button></td></tr>`).join('')}
   <tr><th>Household</th><th>${h.kcal.toLocaleString()}</th><th>${fmt(h.water)}</th><th></th></tr></table>
   <button class="btn alt sm" style="margin-top:8px" onclick="editPerson()">+ Person</button></div>
-  <div class="card"><h2>What we have lasts</h2>
-  <div class="grid"><div class="stat"><div class="k">Food</div><div class="v">${fmt(r.foodDays)} days</div><div class="s">${Math.round(r.foodKcal).toLocaleString()} kcal stored</div></div>
-  <div class="stat"><div class="k">Water</div><div class="v">${fmt(r.waterDays)} days</div><div class="s">${fmt(r.water)} gal stored</div></div></div>
-  <h3>For 14 days we need</h3><ul class="guide"><li><b>${Math.round(h.kcal*14).toLocaleString()} kcal</b> of food (about ${Math.round(h.kcal*14/1600)} lb of dry rice/beans/oats equivalent)</li><li><b>${Math.ceil(h.water*14)} gal</b> of drinking water, plus washing water</li></ul>
-  <p class="note">Food days count only items with "calories per unit" filled in. Example values: canned meals ~350–600 per can, peanut butter ~2,600 per jar, dry rice/beans ~1,600 per lb.</p></div>`;
+  ` + vFoodPlan() + ``;
+}
+
+/* ---------- food planner: target → have → gap → order ---------- */
+const PLAN_MIX = [ // [name starts with, units in the 3-month (~950k kcal) base order]
+ ['Hard white wheat',24],['White rice',24],['All-purpose flour',12],['Regular rolled oats',12],['Macaroni',12],['Pinto beans',12],['Black beans',12],
+ ['Potato flakes',6],['Sugar, #10',6],['Nonfat dry milk',12],['Carrots (dehydrated)',6],['Apple slices',6],['Cooking oil',4],['Salt, 26 oz',6] ];
+const PLAN_OPTS = [[14,'2 weeks'],[30,'1 month'],[90,'3 months'],[180,'6 months'],[365,'1 year']];
+function planDays(){ return Number(S.settings.planDays) || 90; }
+function setPlanDays(v){ S.settings.planDays = Math.max(1, Number(v)||90); S.settings.updatedAt = now(); save(); render(); }
+function foodPlan(){
+  const h = household(), days = planDays();
+  const target = h.kcal * days;
+  const food = live('supplies').filter(s => s.category === 'Food' && s.kcal);
+  const have = food.reduce((a,s)=>a+(Number(s.have)||0)*Number(s.kcal),0);
+  const gap = Math.max(0, target - have);
+  const mix = PLAN_MIX.map(([n,base]) => [live('supplies').find(s => s.name.startsWith(n)), base]).filter(([s]) => s);
+  const baseKcal = mix.reduce((a,[s,b])=>a+b*(Number(s.kcal)||0),0) || 1;
+  const f = gap / baseKcal;
+  const rows = mix.map(([s,b]) => { const buy = gap ? Math.ceil(b*f) : 0; return { s, buy, kcal: buy*(Number(s.kcal)||0), cost: buy*(Number(s.price)||0) }; }).filter(r => r.buy > 0);
+  const kcalAdd = rows.reduce((a,r)=>a+r.kcal,0), cost = rows.reduce((a,r)=>a+r.cost,0);
+  return { h, days, target, have, gap, haveDays: h.kcal ? have/h.kcal : 0, rows, kcalAdd, cost, food };
+}
+function vFoodPlan(){
+  const P = foodPlan(), d = P.days, r = readiness();
+  const pct = Math.min(100, Math.round(P.have / P.target * 100));
+  return `<div class="card"><h2>Food plan</h2>
+  <label>Plan for</label><div class="chips">${PLAN_OPTS.map(([v,l]) => `<button class="chip ${d===v?'on':''}" onclick="setPlanDays(${v})">${l}</button>`).join('')}</div>
+  <div class="row" style="margin-top:6px"><span class="note">or days:</span><input type="number" inputmode="numeric" style="width:90px" value="${d}" onchange="setPlanDays(this.value)"></div>
+  <div class="grid" style="margin-top:10px">
+   <div class="stat"><div class="k">We have</div><div class="v">${fmt(Math.floor(P.haveDays))} days</div><div class="s">${Math.round(P.have).toLocaleString()} kcal</div></div>
+   <div class="stat"><div class="k">Goal</div><div class="v">${d} days</div><div class="s">${Math.round(P.target).toLocaleString()} kcal</div></div></div>
+  <div style="background:var(--line);border-radius:8px;height:12px;margin:10px 0 4px;overflow:hidden"><div style="width:${pct}%;height:100%;background:${pct>=100?'var(--ok,#3a7d44)':'var(--gold)'}"></div></div>
+  <p class="note">${pct>=100 ? `<b>Covered.</b> What we have lasts ${fmt(Math.floor(P.haveDays))} days for ${P.h.ppl.length} people at ${P.h.kcal.toLocaleString()} kcal a day.` : `<b>${pct}% there.</b> Short ${Math.round(P.gap).toLocaleString()} kcal, about ${Math.ceil(P.gap/P.h.kcal)} days.`}</p>
+  ${P.rows.length ? `<h3>To reach ${d} days, buy</h3>
+  <table class="tbl"><tr><th>Item</th><th>Qty</th><th>Cost</th></tr>${P.rows.map(x=>`<tr><td>${esc(x.s.name.replace(/, #10 cans|, pouches|, 1 gal|, 26 oz canisters/,''))}</td><td>${x.buy} ${esc(x.s.unit)}</td><td>${x.cost?'$'+x.cost.toFixed(0):'—'}</td></tr>`).join('')}
+  <tr><th>Total</th><th>${Math.round(P.kcalAdd).toLocaleString()} kcal</th><th>~$${P.cost.toFixed(0)}</th></tr></table>
+  <p class="note">The same balanced mix as the Church store order (grains, beans, milk, sugar, vegetables, fruit, oil, salt), scaled to the gap. Prices: Church Home Storage Center 2026; oil and salt are grocery items.</p>
+  <button class="btn" onclick="planToShop()">Put this on the shopping list</button>` : ''}
+  <div class="row" style="margin-top:10px"><button class="btn alt" onclick="printFoodPlan()">Export summary (PDF)</button></div>
+  <p class="note" style="margin-top:8px">Water: ${fmt(r.waterDays)} days stored (${fmt(r.water)} gal); we rely on the well and generator. ${P.h.ppl.length} people need about ${Math.ceil(P.h.water*d)} gal for ${d} days.</p></div>`;
+}
+function planToShop(){
+  const P = foodPlan();
+  for (const x of P.rows){ x.s.need = (Number(x.s.have)||0) + x.buy; upsert('supplies', x.s); }
+  toast(`Shopping list set for ${P.days} days`); render();
+}
+function printFoodPlan(){
+  const P = foodPlan(), t = herdTotals(), hd = herd().days;
+  const food = P.food.filter(s => Number(s.have) > 0);
+  $('#print').innerHTML = `<h1>Railey Family Food Plan</h1><p>${ymd()} · Goal: ${P.days} days for ${P.h.ppl.length} people (${P.h.kcal.toLocaleString()} kcal/day${S.settings.coldMode?', winter +15%':''})</p>
+  <h2>Summary</h2><table><tr><th>We have</th><td>${Math.round(P.have).toLocaleString()} kcal = ${Math.floor(P.haveDays)} days</td></tr><tr><th>Goal</th><td>${Math.round(P.target).toLocaleString()} kcal = ${P.days} days</td></tr><tr><th>Short</th><td>${P.gap ? Math.round(P.gap).toLocaleString()+' kcal (about '+Math.ceil(P.gap/P.h.kcal)+' days)' : 'None: goal met'}</td></tr>${P.rows.length?`<tr><th>Cost to close</th><td>about $${P.cost.toFixed(0)}</td></tr>`:''}</table>
+  <h2>People</h2><table><tr><th>Person</th><th>kcal/day</th><th>Water gal/day</th></tr>${P.h.ppl.map(x=>`<tr><td>${esc(x.p.name)}</td><td>${x.kcal.toLocaleString()}</td><td>${fmt(x.water)}</td></tr>`).join('')}</table>
+  ${P.rows.length?`<h2>To buy</h2><table><tr><th>Item</th><th>Qty</th><th>kcal</th><th>Cost</th><th>Where</th></tr>${P.rows.map(x=>`<tr><td>${esc(x.s.name)}</td><td>${x.buy} ${esc(x.s.unit)}</td><td>${Math.round(x.kcal).toLocaleString()}</td><td>${x.cost?'$'+x.cost.toFixed(2):''}</td><td>${x.s.buyUrl?'Church Home Storage Center':'Grocery'}</td></tr>`).join('')}</table>`:''}
+  <h2>Food on hand</h2><table><tr><th>Item</th><th>Have</th><th>kcal</th></tr>${food.map(s=>`<tr><td>${esc(s.name)}</td><td>${fmt(s.have)} ${esc(s.unit)}</td><td>${Math.round(s.have*s.kcal).toLocaleString()}</td></tr>`).join('')}</table>
+  <h2>Animals (${hd} days)</h2><table><tr><th>Need</th><th>Per day</th><th>${hd} days</th></tr><tr><td>Water</td><td>${fmt(t.water)} gal</td><td>${Math.round(t.water*hd)} gal</td></tr>${Object.entries(FEEDS).filter(([f])=>t[f]>0).map(([f,[n,size,unit]])=>`<tr><td>${n}</td><td>${fmt(t[f])} lb</td><td>${Math.round(t[f]*hd)} lb (${Math.ceil(t[f]*hd/size)} ${unit}s)</td></tr>`).join('')}</table>
+  <p>Store food dry and below 75°F. Rotate the oldest into everyday meals. Prices: Church Home Storage Center 2026 list.</p>`;
+  setTimeout(() => window.print(), 50);
 }
 function editPerson(id){
   const p = id ? { ...S.people[id] } : { id: uid(), name:'', kind:'child', sex:'', age:'', weight:'', height:'', activity:'moderate' };
