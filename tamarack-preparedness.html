@@ -76,6 +76,13 @@ label{font-size:12px;color:var(--mut);display:block;margin:8px 0 3px}
 .tag.ok{background:#e2efe3;color:var(--ok)} .tag.warn{background:#f6ecd2;color:#8a6210} .tag.bad{background:#f5dfda;color:var(--bad)}
 .check{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line)}
 .tbl{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0}.tbl td,.tbl th{border-top:1px solid var(--line);padding:5px 4px;text-align:left}
+.rep h1{font-size:22px;color:#2f4f3e;text-align:center;margin:6px 0}.rep h2{font-size:16px;color:#2f4f3e;margin:16px 0 6px}
+.rt{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff}.rt th{background:#2f4f3e;color:#fff;text-align:left;padding:6px 5px;font-weight:600}
+.rt td{padding:6px 5px;border-bottom:1px solid #d5d9d3;vertical-align:middle}.rt tr:nth-child(odd):not(:first-child) td{background:#f2f4f1}
+.rt .r{text-align:right}.rt tr.tot td{background:#e6eadf!important;font-weight:700}.rt tr.off td{opacity:.45}.rt .note{font-size:11.5px;margin:0}
+.rt input[type=checkbox]{width:20px;height:20px}.rt .rq{width:56px;text-align:right;padding:4px;font-size:16px}
+.repbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;background:var(--card,#fff);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:6px}
+.repbar .big{font-size:24px;font-weight:700}
 .swipe{position:relative;overflow:hidden}
 .swipe .del{position:absolute;right:0;top:0;bottom:0;width:84px;border:0;background:var(--bad);color:#fff;font-weight:700;font-size:15px}
 .swipe .check{position:relative;background:var(--card,#fff);transition:transform .18s;touch-action:pan-y}
@@ -879,10 +886,10 @@ async function openManual(id){
 }
 
 /* ---------- PLAN (guides, contacts, checklists, calculator) ---------- */
-const PLAN_TABS = [['shutoffs','Home shutoffs & locations'],['first72','First 72 h'],['outage','Outage'],['bugout','Bug-out bags'],['calc','Food planner (food & water)'],['contacts','Contacts'],['todo','Checklists'],['covid','COVID lessons'],['radiation','Radiation'],['smoke','Smoke & fire'],['radio','Radio & info'],['freezer','Freezers & saving meat'],['animals','Farm animals'],['shop','Shopping list'],['ident','To identify'],['reading','Reading list']];
+const PLAN_TABS = [['shutoffs','Home shutoffs & locations'],['first72','First 72 h'],['outage','Outage'],['bugout','Bug-out bags'],['calc','Food planner (food & water)'],['contacts','Contacts'],['todo','Checklists'],['covid','COVID lessons'],['radiation','Radiation'],['smoke','Smoke & fire'],['radio','Radio & info'],['freezer','Freezers & saving meat'],['animals','Farm animals'],['budget','Supplies & cost (pick and total)'],['shop','Shopping list'],['ident','To identify'],['reading','Reading list']];
 function vPlan(){
   const p = sub.plan || 'shutoffs';
-  return `<div class="card" style="padding:10px 14px"><label style="margin:0 0 4px">Section</label><select onchange="go('plan',this.value)">${PLAN_TABS.map(([k,l]) => `<option value="${k}" ${k===p?'selected':''}>${l}</option>`).join('')}</select></div>` + ({outage:gOutage,bugout:gBugout,calc:vCalc,contacts:vContacts,todo:vTodo,covid:gCovid,radiation:gRadiation,smoke:gSmoke,radio:gRadio,first72:gFirst72,shutoffs:vShutoffs,reading:vReading,freezer:gFreezer,animals:gAnimals,shop:vShop,ident:vIdent}[p])();
+  return `<div class="card" style="padding:10px 14px"><label style="margin:0 0 4px">Section</label><select onchange="go('plan',this.value)">${PLAN_TABS.map(([k,l]) => `<option value="${k}" ${k===p?'selected':''}>${l}</option>`).join('')}</select></div>` + ({outage:gOutage,bugout:gBugout,calc:vCalc,contacts:vContacts,todo:vTodo,covid:gCovid,radiation:gRadiation,smoke:gSmoke,radio:gRadio,first72:gFirst72,shutoffs:vShutoffs,reading:vReading,freezer:gFreezer,animals:gAnimals,budget:vBudget,shop:vShop,ident:vIdent}[p])();
 }
 function checkList(items, small){
   return items.map(c => `<div class="swipe" data-id="${c.id}"><button class="del" onclick="delCheck('${c.id}')">Delete</button><label class="check ${c.done?'done':''}" style="color:var(--ink);font-size:15px;margin:0"><input type="checkbox" ${c.done?'checked':''} onchange="toggleCheck('${c.id}',this.checked)"><span>${esc(c.text)}</span></label></div>`).join('') || (small ? '<div class="okbox">All done.</div>' : '');
@@ -1160,6 +1167,112 @@ function foodPlanPDF(){
   tbl(`Animals (${hd} days)`, ['Need','Per day',`${hd} days`], [['Water', `${fmt(t.water)} gal`, `${Math.round(t.water*hd)} gal`], ...Object.entries(FEEDS).filter(([f]) => t[f] > 0).map(([f,[n,size,unit]]) => [n, `${fmt(t[f])} lb`, `${Math.round(t[f]*hd)} lb (${Math.ceil(t[f]*hd/size)} ${unit}s)`])]);
   doc.setFontSize(9); doc.text('Store food dry and below 75 F. Rotate the oldest into everyday meals. Prices: Church Home Storage Center 2026 list.', 40, Math.min(y + 14, doc.internal.pageSize.getHeight() - 30));
   return doc.output('blob');
+}
+const EST_PRICE = {"Stored drinking water (backup)": 0, "Water jugs / drums (food grade)": 20, "Gravity water filter": 200, "Unscented bleach / purification tablets": 15, "My Patriot Supply 1-Year Emergency Food Supply (1 person)": 2688, "Rice, beans, oats (bulk)": 0.8, "Cooking oil (vegetable or canola), 1 gal": 9, "Salt, 26 oz canisters": 1.5, "Daily multivitamins (adult + kids chewable), 90-day supply": 40, "Hand coffee grinder (burr)": 40, "Stovetop percolator, stainless (9–12 cup)": 35, "Pressure canner, 21+ qt (All American 921 or Presto 23 qt)": 400, "Canning jars, wide-mouth pints (12-packs)": 18, "Extra canning lids, wide-mouth (packs of 12)": 5, "Canning tools: jar lifter, funnel, headspace tool": 15, "Spare gauge or gasket + overpressure plug for the canner": 40, "Freezer thermometers (one per freezer + fridge)": 6, "Instant-read meat thermometer": 20, "Food dehydrator (runs on generator or Bluetti)": 200, "Large coolers (100+ qt)": 120, "Canning salt + curing salt #1 (Prague powder)": 20, "Hay, ~65 lb bales (goats + KuneKune pigs)": 14, "KuneKune pig pellets, 50 lb bags (12–16% protein)": 22, "Poultry feed, 50 lb bags (chickens + ducks)": 22, "Goat loose minerals (goat-specific, with copper) + baking soda": 40, "Dog food, 40 lb bags": 45, "Cat food, 16 lb bags": 28, "Cat litter, 40 lb": 18, "Grain for milking goats (16% dairy ration), 50 lb bags": 24, "Turtle food + backup heat for the tank": 40, "Pet carriers (4 cats) + leashes, collars with ID tags, 2 weeks of pet meds": 160, "Rodent-proof feed storage: metal cans with lids": 40, "Water tanks for animals: 100+ gal stock tank or IBC tote": 130, "Stock tank / waterer that works without power (or a de-icer on the generator)": 50, "Livestock first-aid kit, wound spray, electrolytes": 60, "Salt and mineral blocks": 12, "Hand-crank grain mill": 250, "Yeast, baking powder, salt, oil, sugar/honey": 30, "Canned meat, fish, chili": 3.5, "Peanut butter": 6, "Kid snacks & comfort food": 5, "Manual can opener": 12, "Camp stove or propane grill": 130, "Propane, 20 lb tanks (cooking)": 55, "Off-grid heat source (wood stove / vented heater)": 1500, "Firewood (dry, covered)": 250, "Sleeping bags rated 0–20°F": 70, "Battery CO alarms": 25, "Gasoline (stabilized)": 3.9, "Diesel": 4.4, "Fuel stabilizer": 15, "Generators (Briggs 7500 wired in + Honda EU2000i pair)": 0, "12-gauge outdoor extension cords": 40, "Battery power station (Bluetti AC200MAX, 2,048 Wh)": 0, "Solar panels for the Bluetti (MC4, up to 900 W total)": 300, "MC4 to XT90 solar cable (Bluetti)": 25, "Vehicle inverter / 12V chargers": 40, "Headlamps": 20, "LED lanterns": 25, "AA batteries": 0.5, "AAA batteries": 0.5, "NOAA weather radio (crank/battery)": 50, "Power banks": 30, "First-aid kit (house, with trauma basics)": 60, "First-aid kits (vehicles)": 30, "Prescription buffer": 0, "OTC meds: pain/fever (adult + kids), allergy, antidiarrheal, electrolytes": 60, "N95 masks": 1, "Box fan + MERV-13 filters (DIY air cleaner)": 75, "Thermometer + pulse oximeter": 40, "Bucket toilet kit (bags, litter/sawdust)": 40, "Toilet paper": 0.75, "Hand sanitizer / soap": 4, "Heavy trash bags": 20, "Feminine hygiene supplies": 15, "Chainsaw + bar oil + spare chain": 60, "Tarps, rope, duct tape, plastic sheeting": 80, "Shovels": 35, "Utility shutoff wrench": 15, "ABC fire extinguishers": 50, "Cash in small bills": 1, "Waterproof document pouch + encrypted USB": 50, "Kids activity bin (games, books, crafts)": 50, "Garden seeds + canning lids": 60, "Carburetor: Honda EU2000i": 45, "Carburetor: Honda EU2000i Companion": 45, "Carb rebuild kit: Briggs & Stratton 7500 generator": 20, "Carburetor: Stihl MS 661 C-M (M-Tronic)": 180, "Carb rebuild kit: Stihl MS 180 C (Zama C1Q)": 15, "Service kit: Stihl MS 180 (air filter, fuel filter, plug)": 20, "HD2 air filter: Stihl MS 661": 35, "Carb rebuild kit: Polaris ATP 500 H.O. (2004)": 35, "Carb rebuild kits: 1999 Polaris Indy 500 RMK (one per carb)": 40, "Spare drive belt: 1999 Polaris Indy 500 RMK": 80, "Carb rebuild kits: Snowmobile 2": 60, "Spark plugs NGK CR5HSB (Hondas)": 6, "Spark plugs: Briggs 7500": 6, "Spark plugs: Stihl MS 661 + MS 180 (2 each)": 6, "Spark plugs: ATV + snowmobiles": 5, "Air filters: all generators": 12, "Air filters: chainsaws + ATV": 15, "Fuel line + fuel filter: MS 661 and MS 180": 15, "Recoil starter rope (#4 / #5)": 15, "Carb & choke cleaner": 6, "Small-engine tools: carb jet cleaning wires, spark plug socket, feeler gauge": 25, "Engine oil SAE 10W-30": 7, "2-stroke oil (saws; snowmobile injection oil)": 12, "Bar & chain oil": 15, "Spare chains: Stihl MS 180, 14 in 3/8 Picco .043, 50 DL": 25, "Spare chains: Stihl MS 661, 25 in 3/8 .050, 84 DL": 45, "Chain sharpening file kit": 40, "Honda parallel cable (EU2000i)": 90, "Siphon / transfer pump": 20, "Ethanol-free gas for storage (or stabilizer)": 4.5, "Spare house and vehicle keys (on one ring, in the document pouch)": 10, "Rain ponchos": 6, "Paper plates, cups, utensils (no-water dishes)": 30, "Waterproof matches + lighters": 15, "Spare eyeglasses / contact lens supplies": 150, "List of doctors, prescriptions and allergies (printed)": 0, "First-aid book, printed (e.g. Where There Is No Doctor)": 25, "Notebook, pencils, cards, books": 25, "Faraday bag or metal can with spare small electronics (NOAA radio, GMRS handheld, headlamp, solar charger)": 60, "CB radio + antenna for the Tundra (listen to I-84 truckers, ch. 19)": 150, "Chainsaw chaps, helmet with face screen, ear protection": 160, "Splitting maul, wedges, sledge": 100, "Peavey / cant hook": 90, "Well pressure switch (spare) + tank pressure gauge": 40, "Spare generator-to-house cord (matches the inlet)": 120, "Heavy-duty extension cords 12-gauge, 50 ft": 45, "Tire plug kit + 12V inflator": 60, "Lithium jump starter pack": 100, "Grease gun + cartridges (TLB)": 40, "Ice cleats for each person": 25, "Roof rake / snow shovels": 50, "GMRS handheld radios (family)": 50, "Trauma kit: tourniquets (CAT) + hemostatic gauze": 60};
+const MAY_OWN = new Set(["12-gauge outdoor extension cords", "ABC fire extinguishers", "Camp stove or propane grill", "Chainsaw + bar oil + spare chain", "Grease gun + cartridges (TLB)", "Heavy-duty extension cords 12-gauge, 50 ft", "Large coolers (100+ qt)", "Off-grid heat source (wood stove / vented heater)", "Peavey / cant hook", "Shovels", "Sleeping bags rated 0–20°F", "Splitting maul, wedges, sledge", "Tarps, rope, duct tape, plastic sheeting"]);
+const BUDGET_SKIP = new Set(["Emergency savings (several months of expenses)", "Pet / animal food and meds (2+ weeks)", "Propane, 100 lb / large tank (heat & generator)", "Shelf-stable meals (everyday pantry, rotated)"]);
+const BUDGET_GROUPS = [
+ ['Food', s => s.category==='Food' && !/coffee/i.test(s.name)],
+ ['Coffee', s => /coffee|percolator/i.test(s.name)],
+ ['Food preservation & canning', s => s.category==='Meat'],
+ ['Cooking', s => s.category==='Cooking'],
+ ['Water', s => s.category==='Water'],
+ ['Medical & medicines', s => s.category==='Medical'],
+ ['Sanitation & hygiene', s => s.category==='Sanitation'],
+ ['Electronics, power, lighting & radios', s => ['Power','Light','Comms'].includes(s.category)],
+ ['Fuel', s => s.category==='Fuel'],
+ ['Heat, winter & shelter', s => ['Heat','Winter','Shelter'].includes(s.category)],
+ ['Tools, woodcutting & fire safety', s => ['Tools','Wood','Fire'].includes(s.category)],
+ ['Engine spares', s => s.category==='Engine spares'],
+ ['Animals & pets', s => s.category==='Animals'],
+ ['Kids, garden, documents & cash', s => true],
+];
+function unitPrice(s){ if (s.price !== '' && s.price != null) return Number(s.price); const e = EST_PRICE[s.name]; return e == null ? null : e; }
+function buyQty(s){ return s.buyQty != null && s.buyQty !== '' ? Number(s.buyQty) : Math.max(0, (Number(s.need)||0) - (Number(s.have)||0)); }
+function budget(){
+  const used = new Set(), groups = [];
+  const all = live('supplies').filter(s => !BUDGET_SKIP.has(s.name));
+  for (const [g, f] of BUDGET_GROUPS){
+    const rows = all.filter(s => !used.has(s.id) && f(s)).map(s => { used.add(s.id); const pr = unitPrice(s), q = buyQty(s), on = !s.budgetOff;
+      return { s, pr, q, on, cost: on && pr ? q * pr : 0, est: (s.price === '' || s.price == null) }; });
+    if (rows.length) groups.push([g, rows]);
+  }
+  const total = groups.reduce((a,[,r]) => a + r.reduce((b,x)=>b+x.cost,0), 0);
+  const picked = groups.reduce((a,[,r]) => a + r.filter(x=>x.on && x.q>0).length, 0);
+  return { groups, total, picked };
+}
+const money = v => '$' + Math.round(v).toLocaleString();
+function setBudget(id, field, v){ const s = S.supplies[id]; if (!s) return; s[field] = v; upsert('supplies', s); render(); }
+function budgetAll(on){ live('supplies').forEach(s => { if (!!s.budgetOff === on){ s.budgetOff = !on; upsert('supplies', s); } }); render(); }
+function budgetOwned(){ live('supplies').forEach(s => { if (MAY_OWN.has(s.name) && !s.budgetOff){ s.budgetOff = true; upsert('supplies', s); } }); toast('Unchecked gear you may already own'); render(); }
+function budgetReset(){ live('supplies').forEach(s => { if (s.buyQty != null || s.budgetOff){ delete s.buyQty; s.budgetOff = false; upsert('supplies', s); } }); render(); }
+function vBudget(){
+  loadPdfLib().catch(()=>{});
+  const B = budget(), mo = B.groups.reduce((a,[,r]) => a + r.filter(x => MAY_OWN.has(x.s.name)).reduce((b,x)=>b+x.cost,0), 0);
+  const sumRows = B.groups.map(([g,r]) => `<tr onclick="document.getElementById('bg-${slug(g)}').scrollIntoView({behavior:'smooth'})"><td>${esc(g)}</td><td class="r">${r.filter(x=>x.on&&x.q>0).length}</td><td class="r">${money(r.reduce((a,x)=>a+x.cost,0))}</td></tr>`).join('');
+  return `<div class="rep">
+  <div class="repbar"><div><div class="note">Selected · ${B.picked} items</div><div class="big">${money(B.total)}</div></div><span class="spacer"></span><button class="btn sm" onclick="exportBudgetPDF()">Export PDF</button></div>
+  <h1>Railey Family Preparedness Supplies</h1>
+  <p class="note">Tick what to include and change the quantity to buy; the totals and the PDF follow. Italic prices are estimates (tap a price to change it). * = gear you may already own.</p>
+  <div class="row" style="flex-wrap:wrap;gap:6px;margin:6px 0"><button class="btn alt sm" onclick="budgetAll(true)">Check all</button><button class="btn alt sm" onclick="budgetAll(false)">Uncheck all</button><button class="btn alt sm" onclick="budgetOwned()">Uncheck * items</button><button class="btn alt sm" onclick="budgetReset()">Reset</button></div>
+  <h2>Summary</h2>
+  <table class="rt"><tr><th>Category</th><th class="r">Items</th><th class="r">Cost</th></tr>${sumRows}<tr class="tot"><td>Total</td><td class="r">${B.picked}</td><td class="r">${money(B.total)}</td></tr></table>
+  ${mo ? `<p class="note">${money(mo)} of this is * gear you may already own.</p>` : ''}
+  ${B.groups.map(([g, rows]) => `<h2 id="bg-${slug(g)}">${esc(g)}</h2>
+  <table class="rt"><tr><th></th><th>Item</th><th class="r">Unit price</th><th class="r">To buy</th><th class="r">Cost</th></tr>
+  ${rows.map(x => `<tr class="${x.on?'':'off'}"><td><input type="checkbox" ${x.on?'checked':''} onchange="setBudget('${x.s.id}','budgetOff',!this.checked)"></td>
+   <td>${esc(x.s.name)}${MAY_OWN.has(x.s.name)?' *':''}<div class="note">have ${fmt(Number(x.s.have)||0)} · need ${fmt(Number(x.s.need)||0)} ${esc(x.s.unit||'')}</div></td>
+   <td class="r" onclick="editPrice('${x.s.id}')">${x.pr==null?'<u>add</u>':(x.est?'<i>':'')+'$'+(x.pr<100?x.pr.toFixed(2):Math.round(x.pr).toLocaleString())+(x.est?'</i>':'')}</td>
+   <td class="r"><input class="rq" type="number" inputmode="decimal" value="${x.q}" onchange="setBudget('${x.s.id}','buyQty',Math.max(0,Number(this.value)||0))"></td>
+   <td class="r">${x.cost?money(x.cost):'—'}</td></tr>`).join('')}
+  <tr class="tot"><td></td><td>Subtotal</td><td></td><td></td><td class="r">${money(rows.reduce((a,x)=>a+x.cost,0))}</td></tr></table>`).join('')}
+  <p style="margin-top:12px"><b>Grand total: ${money(B.total)}</b></p></div>`;
+}
+function editPrice(id){ const s = S.supplies[id]; const v = prompt('Price per ' + (s.unit||'each') + ' ($)', unitPrice(s) ?? ''); if (v === null) return; s.price = v === '' ? '' : Number(v); upsert('supplies', s); render(); }
+function budgetPDF(){
+  const B = budget(); const { jsPDF } = window.jspdf; const doc = new jsPDF({ unit:'pt', format:'letter' });
+  const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 43;
+  const clean = x => String(x).replace(/[–—]/g,'-').replace(/°/g,' deg').replace(/[^\x20-\x7E]/g,'');
+  const green = [47,79,62], date = new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+  const mo = B.groups.reduce((a,[,r]) => a + r.filter(x => MAY_OWN.has(x.s.name)).reduce((b,x)=>b+x.cost,0), 0);
+  const cash = B.groups.reduce((a,[,r]) => a + r.filter(x => x.s.name === 'Cash in small bills').reduce((b,x)=>b+x.cost,0), 0);
+  const base = { margin:{left:M,right:M,bottom:50}, theme:'plain', styles:{fontSize:8.5,cellPadding:{top:3.5,bottom:3.5,left:5,right:5},lineColor:[213,217,211],lineWidth:{bottom:0.4},textColor:20},
+    headStyles:{fillColor:green,textColor:255,fontStyle:'bold'}, footStyles:{fillColor:[230,234,223],fontStyle:'bold'}, alternateRowStyles:{fillColor:[242,244,241]} };
+  const h2 = (t, y) => { doc.setFont('helvetica','bold'); doc.setFontSize(13); doc.setTextColor(...green); doc.text(clean(t), M, y); doc.setTextColor(20); };
+  doc.setFont('helvetica','bold'); doc.setFontSize(20); doc.setTextColor(...green); doc.text('Railey Family Preparedness Supplies', W/2, 56, { align:'center' });
+  doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(20);
+  doc.text(doc.splitTextToSize(`Supplies selected in the Tamarack Preparedness app, by category, with the quantity to buy and an estimated cost. ${date}.`, W-2*M), M, 76);
+  h2('Summary', 108);
+  doc.autoTable({ ...base, startY: 116, head:[['Category','Items','Still to buy (est.)']], body: B.groups.map(([g,r]) => [clean(g), String(r.filter(x=>x.on&&x.q>0).length), money(r.reduce((a,x)=>a+x.cost,0))]),
+    foot:[['Total', String(B.picked), money(B.total)]], columnStyles:{1:{halign:'right',cellWidth:50},2:{halign:'right',cellWidth:110}}, didParseCell: d => { if (d.section!=='body' && d.column.index>0) d.cell.styles.halign='right'; } });
+  let y = doc.lastAutoTable.finalY + 18; doc.setFontSize(9);
+  const para = (t, bold) => { doc.setFont('helvetica', bold?'bold':'normal'); const L = doc.splitTextToSize(clean(t), W-2*M); doc.text(L, M, y); y += L.length*11.5 + 4; };
+  para(`Total still to buy: about ${money(B.total)}.` + (cash ? ` That includes ${money(cash)} of cash to set aside.` : '') + (mo ? ` About ${money(mo)} of it is gear you may already own (marked * below); without it the total is about ${money(B.total-mo)}.` : ''), true);
+  doc.setFontSize(8); doc.setTextColor(85); para('About the prices: Church Home Storage Center (2026 list) and Franklin\'s coffee prices come from their price lists; "(est)" prices are typical retail estimates, so real costs vary with brand and sales.'); doc.setTextColor(20);
+  doc.addPage(); y = 50;
+  for (const [g, rows] of B.groups){
+    const r = rows.filter(x => x.on && x.q > 0); if (!r.length) continue;
+    if (y > H - 140){ doc.addPage(); y = 50; }
+    h2(g, y + 4);
+    doc.autoTable({ ...base, startY: y + 12, head:[['Item','Have','Need','Unit price','To buy','Cost']],
+      body: r.map(x => [clean(x.s.name + (MAY_OWN.has(x.s.name)?' *':'')), fmt(Number(x.s.have)||0), clean(`${fmt(Number(x.s.need)||0)} ${x.s.unit||''}`), x.pr==null?'':(x.pr<100?'$'+x.pr.toFixed(2):money(x.pr))+(x.est?' (est)':''), fmt(x.q), money(x.cost)]),
+      foot:[['Subtotal','','','','',money(r.reduce((a,x)=>a+x.cost,0))]],
+      columnStyles:{0:{cellWidth:'auto'},1:{halign:'right',cellWidth:34},2:{halign:'right',cellWidth:64},3:{halign:'right',cellWidth:70},4:{halign:'right',cellWidth:40},5:{halign:'right',cellWidth:52}},
+      didParseCell: d => { if (d.section!=='body' && d.column.index>0) d.cell.styles.halign='right'; } });
+    y = doc.lastAutoTable.finalY + 20;
+  }
+  doc.setFont('helvetica','bold'); doc.setFontSize(10); if (y > H - 60){ doc.addPage(); y = 50; }
+  doc.text(`Grand total still to buy: ${money(B.total)}` + (mo ? ` (about ${money(B.total-mo)} without the * items)` : ''), M, y + 6);
+  const n = doc.getNumberOfPages();
+  for (let i = 1; i <= n; i++){ doc.setPage(i); doc.setFont('helvetica','normal'); doc.setFontSize(7.5); doc.setTextColor(119);
+    doc.text(`Railey Family Preparedness Supplies · ${date} · estimates`, M, H - 32); doc.text(`Page ${i}`, W - M, H - 32, { align:'right' }); }
+  return doc.output('blob');
+}
+async function exportBudgetPDF(){
+  try { await loadPdfLib(); } catch(_) { toast('PDF tool not loaded yet: open the app once with signal'); return; }
+  const blob = budgetPDF(), name = `Railey Supplies ${ymd()}.pdf`, file = new File([blob], name, { type:'application/pdf' });
+  try { if (navigator.canShare && navigator.canShare({ files:[file] })) { await navigator.share({ files:[file], title:'Railey Supplies' }); return; } } catch(e){ if (e && e.name === 'AbortError') return; }
+  const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 async function exportFoodPDF(){
   try { await loadPdfLib(); } catch(_) { toast('PDF tool not loaded yet: open the app once with signal'); return; }
